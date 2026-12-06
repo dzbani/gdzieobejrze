@@ -1,6 +1,6 @@
 {
-  "name": "Filmoteka VOD",
-  "short_name": "Filmoteka VOD",
+  "name": "GdzieObejrzę",
+  "short_name": "GdzieObejrzę",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#f4f1ec",
