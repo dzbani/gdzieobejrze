@@ -378,6 +378,42 @@
     vertical-align:middle;
   }
 
+  .more-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 4px}
+  .more-wrap[hidden]{display:none}
+  .btn-more{
+    font-family:"Space Grotesk",sans-serif;
+    font-weight:600;
+    font-size:.92rem;
+    padding:11px 22px;
+    border-radius:10px;
+    border:2px solid var(--ink);
+    background:var(--panel);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .btn-more:hover{border-color:var(--accent);color:var(--accent)}
+  .more-note{font-family:"JetBrains Mono",monospace;font-size:.7rem;color:var(--ink-dim)}
+  .to-top{
+    position:fixed;
+    right:16px;
+    bottom:max(16px, env(safe-area-inset-bottom,0px));
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--ink);
+    box-shadow:var(--shadow);
+    cursor:pointer;
+    z-index:40;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+  }
+  .to-top[hidden]{display:none}
+  .to-top:hover{border-color:var(--accent);color:var(--accent)}
+  .to-top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   #empty{display:none;padding:40px 10px;text-align:center;color:var(--ink-dim);font-family:"JetBrains Mono",monospace;font-size:.85rem}
 
   footer{
@@ -550,6 +586,13 @@
     <tbody id="tbody"></tbody>
   </table>
   <div id="empty">Brak wyników dla tych filtrów.</div>
+  <div class="more-wrap" id="moreWrap" hidden>
+    <button class="btn-more" id="moreBtn" type="button">Pokaż kolejne</button>
+    <span class="more-note" id="moreNote"></span>
+  </div>
+  <button class="to-top" id="toTop" type="button" title="Wróć na górę" aria-label="Wróć na górę" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
+  </button>
 
   <footer>
     Zestawienie prywatne, do własnego użytku &mdash; dane wg stanu na grudzień 2026, bezpośrednio z bazy JustWatch; katalogi serwisów zmieniają się co miesiąc. Kliknij nagłówek kolumny, by sortować. Seriale są oznaczone znaczkiem &bdquo;SERIAL&rdquo; przy tytule.
@@ -725,12 +768,11 @@ function cmp(a,b){
   return 0;
 }
 
-const CHUNK = 120;
+const CHUNK = 100;
 let filtered = [], shown = 0;
 const tbodyEl = document.getElementById("tbody");
-const sentinel = document.createElement("div");
-sentinel.style.height = "1px";
-tbodyEl.closest("table").after(sentinel);
+const moreWrap = document.getElementById("moreWrap");
+const moreBtn = document.getElementById("moreBtn");
 
 function rowHtml(row){
   const tags = row.p.map(p=>`<span class="tag" data-p="${p}">${p}</span>`).join("");
@@ -754,20 +796,18 @@ function appendChunk(){
   const part = filtered.slice(shown, shown + CHUNK);
   tbodyEl.insertAdjacentHTML("beforeend", part.map(rowHtml).join(""));
   shown += part.length;
+  const left = filtered.length - shown;
+  moreWrap.hidden = left <= 0;
+  moreBtn.textContent = `Pokaż kolejne ${Math.min(CHUNK, left)}`;
+  document.getElementById("moreNote").textContent = `pokazano ${shown} z ${filtered.length}`;
 }
-
-function fill(){
-  while(shown < filtered.length && sentinel.getBoundingClientRect().top < window.innerHeight + 1200){
-    appendChunk();
-  }
-}
+moreBtn.addEventListener("click", appendChunk);
 
 function render(){
   filtered = DATA.filter(matches).sort(cmp);
   tbodyEl.innerHTML = "";
   shown = 0;
   appendChunk();
-  fill();
   document.getElementById("empty").style.display = filtered.length ? "none":"block";
   document.getElementById("countLine").textContent = `Pokazano ${filtered.length} z ${DATA.length} tytułów`;
   clearBtn.hidden = !hasActiveFilters();
@@ -791,8 +831,9 @@ clearBtn.addEventListener("click", ()=>{
   render();
 });
 
-window.addEventListener("scroll", fill, {passive:true});
-window.addEventListener("resize", fill);
+const toTopBtn = document.getElementById("toTop");
+window.addEventListener("scroll", ()=>{ toTopBtn.hidden = window.scrollY < 900; }, {passive:true});
+toTopBtn.addEventListener("click", ()=>window.scrollTo({top:0, behavior:"smooth"}));
 
 document.getElementById("statTotal").textContent = DATA.length;
 document.getElementById("statSeries").textContent = DATA.filter(r=>r.typ==="serial").length;
