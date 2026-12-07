@@ -378,21 +378,32 @@
     vertical-align:middle;
   }
 
-  .more-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 4px}
-  .more-wrap[hidden]{display:none}
-  .btn-more{
-    font-family:"Space Grotesk",sans-serif;
+  .pager{display:flex;flex-direction:column;align-items:center;gap:8px;margin:18px 0 4px}
+  .pager[hidden]{display:none}
+  .pager-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+  .pg-btn{
+    font-family:"JetBrains Mono",monospace;
     font-weight:600;
-    font-size:.92rem;
-    padding:11px 22px;
-    border-radius:10px;
-    border:2px solid var(--ink);
+    font-size:.8rem;
+    min-width:40px;
+    height:40px;
+    padding:0 12px;
+    border-radius:8px;
+    border:1.5px solid var(--line);
     background:var(--panel);
     color:var(--ink);
     cursor:pointer;
+    font-variant-numeric:tabular-nums;
   }
-  .btn-more:hover{border-color:var(--accent);color:var(--accent)}
+  .pg-btn:hover:not([disabled]):not([aria-current="page"]){border-color:var(--accent);color:var(--accent)}
+  .pg-btn[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink);cursor:default}
+  .pg-btn[disabled]{opacity:.35;cursor:default}
+  .pg-gap{font-family:"JetBrains Mono",monospace;color:var(--ink-dim);padding:0 2px}
   .more-note{font-family:"JetBrains Mono",monospace;font-size:.7rem;color:var(--ink-dim)}
+  @media (max-width:640px){
+    .pg-btn .pg-txt{display:none}
+    .pg-btn{min-width:36px;height:38px;padding:0 9px}
+  }
   .to-top{
     position:fixed;
     right:16px;
@@ -586,10 +597,10 @@
     <tbody id="tbody"></tbody>
   </table>
   <div id="empty">Brak wyników dla tych filtrów.</div>
-  <div class="more-wrap" id="moreWrap" hidden>
-    <button class="btn-more" id="moreBtn" type="button">Pokaż kolejne</button>
-    <span class="more-note" id="moreNote"></span>
-  </div>
+  <nav class="pager" id="pager" aria-label="Strony listy" hidden>
+    <div class="pager-row" id="pagerRow"></div>
+    <span class="more-note" id="pageNote"></span>
+  </nav>
   <button class="to-top" id="toTop" type="button" title="Wróć na górę" aria-label="Wróć na górę" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg>
   </button>
@@ -771,8 +782,9 @@ function cmp(a,b){
 const CHUNK = 100;
 let filtered = [], shown = 0;
 const tbodyEl = document.getElementById("tbody");
-const moreWrap = document.getElementById("moreWrap");
-const moreBtn = document.getElementById("moreBtn");
+let page = 0;
+const pagerEl = document.getElementById("pager");
+const pagerRow = document.getElementById("pagerRow");
 
 function rowHtml(row){
   const tags = row.p.map(p=>`<span class="tag" data-p="${p}">${p}</span>`).join("");
@@ -792,22 +804,55 @@ function rowHtml(row){
     </tr>`;
 }
 
-function appendChunk(){
-  const part = filtered.slice(shown, shown + CHUNK);
-  tbodyEl.insertAdjacentHTML("beforeend", part.map(rowHtml).join(""));
-  shown += part.length;
-  const left = filtered.length - shown;
-  moreWrap.hidden = left <= 0;
-  moreBtn.textContent = `Pokaż kolejne ${Math.min(CHUNK, left)}`;
-  document.getElementById("moreNote").textContent = `pokazano ${shown} z ${filtered.length}`;
+function pageCount(){ return Math.max(1, Math.ceil(filtered.length / CHUNK)); }
+
+function showPage(){
+  const start = page * CHUNK;
+  const part = filtered.slice(start, start + CHUNK);
+  tbodyEl.innerHTML = part.map(rowHtml).join("");
+  shown = part.length;
+  const n = pageCount();
+  pagerEl.hidden = n <= 1;
+  if(n <= 1) return;
+  // numery: pierwsza, ostatnia, bieżąca ±1 (na szerokim ekranie ±2)
+  const span = window.innerWidth > 640 ? 2 : 1;
+  const nums = new Set([0, n-1]);
+  for(let i = page - span; i <= page + span; i++) if(i >= 0 && i < n) nums.add(i);
+  const sorted = [...nums].sort((a,b)=>a-b);
+  let html = `<button class="pg-btn" type="button" data-go="${page-1}" ${page===0?"disabled":""} aria-label="Poprzednia strona">←<span class="pg-txt"> Poprzednia</span></button>`;
+  let prev = -1;
+  sorted.forEach(i=>{
+    if(i - prev > 1) html += `<span class="pg-gap">…</span>`;
+    html += `<button class="pg-btn" type="button" data-go="${i}" ${i===page?'aria-current="page"':""}>${i+1}</button>`;
+    prev = i;
+  });
+  html += `<button class="pg-btn" type="button" data-go="${page+1}" ${page===n-1?"disabled":""} aria-label="Następna strona"><span class="pg-txt">Następna </span>→</button>`;
+  pagerRow.innerHTML = html;
+  document.getElementById("pageNote").textContent = `tytuły ${start+1}–${start+part.length} z ${filtered.length}`;
 }
-moreBtn.addEventListener("click", appendChunk);
+
+function scrollToList(){
+  const target = document.getElementById("countLine");
+  const controls = document.querySelector(".controls");
+  const sticky = getComputedStyle(controls).position === "sticky";
+  const offset = (sticky ? controls.offsetHeight : 0) + 12;
+  window.scrollTo({top: target.getBoundingClientRect().top + window.scrollY - offset, behavior:"smooth"});
+}
+
+pagerRow.addEventListener("click", (e)=>{
+  const b = e.target.closest(".pg-btn");
+  if(!b || b.disabled || b.getAttribute("aria-current")) return;
+  const go = +b.dataset.go;
+  if(go < 0 || go >= pageCount()) return;
+  page = go;
+  showPage();
+  scrollToList();
+});
 
 function render(){
   filtered = DATA.filter(matches).sort(cmp);
-  tbodyEl.innerHTML = "";
-  shown = 0;
-  appendChunk();
+  page = 0;
+  showPage();
   document.getElementById("empty").style.display = filtered.length ? "none":"block";
   document.getElementById("countLine").textContent = `Pokazano ${filtered.length} z ${DATA.length} tytułów`;
   clearBtn.hidden = !hasActiveFilters();
