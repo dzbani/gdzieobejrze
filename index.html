@@ -97,6 +97,7 @@
   .wrap{max-width:1080px;margin:0 auto}
 
   header.hero{
+    --logo-fs:clamp(2.1rem,5.5vw,2.875rem);
     display:flex;
     flex-wrap:wrap;
     align-items:flex-end;
@@ -109,7 +110,7 @@
   .hero h1{
     font-family:"Oswald","Space Grotesk",system-ui,sans-serif;
     font-weight:600;
-    font-size:clamp(2.1rem,5.5vw,2.875rem);
+    font-size:var(--logo-fs);
     letter-spacing:.01em;
     line-height:.98;
     margin:0;
@@ -118,13 +119,14 @@
   }
   .title-row{
     display:flex;
-    align-items:center;
+    align-items:flex-start;
     gap:clamp(1px,.4vw,3px);
   }
   .logo-icon{
     flex:0 0 auto;
     display:block;
-    width:clamp(56px,11vw,92px);
+    width:calc(var(--logo-fs) * 1.70);
+    margin-top:calc(var(--logo-fs) * -0.04);
     height:auto;
   }
   .hero .kicker{
