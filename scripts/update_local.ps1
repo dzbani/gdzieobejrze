@@ -37,12 +37,12 @@ try {
     Invoke-Step "pobranie katalogu z JustWatch" { node scripts/fetch_catalog.mjs }
     Invoke-Step "scalenie z bazą" { python scripts/refresh.py }
 
-    git diff --quiet -- index.html
+    git diff --quiet -- index.html sitemap.xml
     if ($LASTEXITCODE -eq 0) {
         Write-Log "Brak zmian w bazie — nic do wysłania."
     } else {
         $date = Get-Date -Format "yyyy-MM-dd"
-        Invoke-Step "commit" { git add index.html; git commit --quiet -m "Automatyczna aktualizacja bazy ($date)" }
+        Invoke-Step "commit" { git add index.html sitemap.xml; git commit --quiet -m "Automatyczna aktualizacja bazy ($date)" }
         Invoke-Step "push" { git push --quiet origin main }
         Write-Log "Wysłano aktualizację bazy na GitHuba."
     }
@@ -52,6 +52,6 @@ try {
 catch {
     Write-Log "BŁĄD: $($_.Exception.Message)"
     # przywróć index.html, jeśli scalenie zostało przerwane w połowie
-    git -C $repo checkout -- index.html 2>$null
+    git -C $repo checkout -- index.html sitemap.xml 2>$null
     exit 1
 }

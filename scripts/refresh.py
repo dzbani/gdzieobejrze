@@ -204,3 +204,11 @@ html, nk = re.subn(r"Stan bazy: \d{1,2} \S+ \d{4}", stan, html)
 print(stan, "(podmieniono:", nk, ")")
 open(INDEX, "w", encoding="utf-8", newline="").write(html)
 print("zapisano index.html")
+
+# data ostatniej zmiany w mapie strony dla Google
+sm = os.path.join(ROOT, "sitemap.xml")
+if os.path.exists(sm):
+    x = open(sm, encoding="utf-8").read()
+    x = re.sub(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{TODAY}</lastmod>", x)
+    open(sm, "w", encoding="utf-8", newline="").write(x)
+    print("sitemap.xml: lastmod", TODAY)
