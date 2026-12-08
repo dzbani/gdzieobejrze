@@ -9,6 +9,8 @@ $cache = Join-Path $repo ".cache"
 New-Item -ItemType Directory -Force $cache | Out-Null
 $log = Join-Path $cache "update.log"
 $env:PYTHONIOENCODING = "utf-8"
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$OutputEncoding = [Text.Encoding]::UTF8
 
 function Write-Log([string]$msg) {
     $line = "{0}  {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $msg
