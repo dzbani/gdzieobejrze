@@ -1,0 +1,70 @@
+name: Codzienna aktualizacja bazy
+
+on:
+  schedule:
+    - cron: "15 4 * * *"   # codziennie ok. 5:15 czasu polskiego (zimą), 6:15 latem
+  workflow_dispatch: {}     # ręczne uruchomienie: Actions → ta akcja → Run workflow
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/update-database.yml"
+      - "scripts/**"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-database
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TZ: Europe/Warsaw
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pobranie katalogu z JustWatch
+        run: node scripts/fetch_catalog.mjs
+
+      - name: Scalenie z bazą w index.html
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python scripts/refresh.py
+
+      - name: Zapis zmian
+        id: commit
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "Brak zmian w bazie."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Automatyczna aktualizacja bazy ($(date +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Przebudowa GitHub Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds" || true
