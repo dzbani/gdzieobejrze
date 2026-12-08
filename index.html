@@ -1,21 +1,28 @@
+<!DOCTYPE html>
+<html lang="pl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GdzieObejrzę</title>
+<title>Gdzie obejrzeć film lub serial? Netflix, HBO Max, Prime Video | GdzieObejrzę</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='16 8 68 84'><rect x='22' y='14' width='56' height='72' rx='6' fill='%23c7431f'/><rect x='29' y='21' width='9' height='9' rx='2' fill='%23211a16'/><rect x='62' y='21' width='9' height='9' rx='2' fill='%23211a16'/><rect x='29' y='37' width='9' height='9' rx='2' fill='%23211a16'/><rect x='62' y='37' width='9' height='9' rx='2' fill='%23211a16'/><rect x='29' y='69' width='9' height='9' rx='2' fill='%23211a16'/><rect x='62' y='69' width='9' height='9' rx='2' fill='%23211a16'/><path d='M43 44 l18 9 l-18 9 z' fill='%23f4f1ec'/></svg>">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#211a16">
-<meta name="description" content="Filmy i seriale z lat 1940–2026 dostępne na Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime w Polsce.">
+<meta name="description" content="Sprawdź, na której platformie obejrzysz film lub serial: ponad 15 tys. tytułów z Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime. TOP 10 i nowości, aktualizowane codziennie.">
+<link rel="canonical" href="https://dzbani.github.io/gdzieobejrze/">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dzbani.github.io/gdzieobejrze/">
 <meta property="og:title" content="GdzieObejrzę">
-<meta property="og:description" content="Filmy i seriale z lat 1940–2026 dostępne na Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime w Polsce.">
+<meta property="og:description" content="Sprawdź, na której platformie obejrzysz film lub serial: ponad 15 tys. tytułów z Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime. TOP 10 i nowości, aktualizowane codziennie.">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:site_name" content="GdzieObejrzę">
 <meta property="og:image" content="https://dzbani.github.io/gdzieobejrze/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="GdzieObejrzę">
-<meta name="twitter:description" content="Filmy i seriale z lat 1940–2026 dostępne na Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime w Polsce.">
+<meta name="twitter:description" content="Sprawdź, na której platformie obejrzysz film lub serial: ponad 15 tys. tytułów z Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime. TOP 10 i nowości, aktualizowane codziennie.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "GdzieObejrzę", "alternateName": ["Gdzie Obejrzę", "Gdzie obejrzeć"], "url": "https://dzbani.github.io/gdzieobejrze/", "inLanguage": "pl-PL", "description": "Sprawdź, na której platformie obejrzysz film lub serial: ponad 15 tys. tytułów z Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime. TOP 10 i nowości, aktualizowane codziennie.", "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://dzbani.github.io/gdzieobejrze/?q={search_term_string}"}, "query-input": "required name=search_term_string"}}</script>
 <meta name="twitter:image" content="https://dzbani.github.io/gdzieobejrze/icon-512.png">
 <style>
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/jetbrains-mono-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
@@ -607,6 +614,9 @@
     line-height:1.6;
   }
 
+  @media (max-width:900px) and (min-width:641px){
+    thead th, tbody td{padding-left:9px;padding-right:9px}
+  }
   @media (max-width:640px){
     table, thead, tbody, tr{display:block}
     thead{display:none}
@@ -956,8 +966,15 @@ let searchTimer;
 document.getElementById("search").addEventListener("input", (e)=>{
   const v = fold(e.target.value.trim());
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(()=>{ state.q = v; render(); }, 150);
+  searchTimer = setTimeout(()=>{ state.q = v; render(); syncUrlQuery(e.target.value.trim()); }, 150);
 });
+function syncUrlQuery(q){
+  try{
+    const u = new URL(location.href);
+    if(q) u.searchParams.set("q", q); else u.searchParams.delete("q");
+    history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
+  }catch(e){}
+}
 
 document.querySelectorAll("thead th[data-key]").forEach(th=>{
   th.addEventListener("click", ()=>{
@@ -1112,6 +1129,7 @@ clearBtn.addEventListener("click", ()=>{
   clearTimeout(searchTimer);
   const searchEl = document.getElementById("search");
   searchEl.value = "";
+  syncUrlQuery("");
   document.querySelectorAll("#platChips .chip.plat").forEach(c=>c.setAttribute("aria-pressed","false"));
   document.querySelectorAll(".chip.type").forEach(c=>c.setAttribute("aria-pressed", c.dataset.typ === "all" ? "true":"false"));
   document.querySelectorAll(".chip.dec").forEach(c=>c.setAttribute("aria-pressed", c.dataset.dec === "all" ? "true":"false"));
@@ -1224,8 +1242,15 @@ document.getElementById("statRated").textContent = DATA.filter(r=>r.r!==null && 
 document.getElementById("statNoRating").textContent = DATA.filter(r=>r.r===null || r.r===undefined).length;
 document.getElementById("statNoCountry").textContent = DATA.filter(r=>!r.c).length;
 
+(function initQueryFromUrl(){
+  const q = (new URLSearchParams(location.search).get("q") || "").trim();
+  if(!q) return;
+  document.getElementById("search").value = q;
+  state.q = fold(q);
+})();
 render();
 }catch(err){
   document.body.innerHTML = '<p style="font-family:monospace;padding:40px;color:#c0392b">Błąd ładowania danych: '+ (err && err.message ? err.message : err) +'</p>';
 }
 </script>
+</html>
