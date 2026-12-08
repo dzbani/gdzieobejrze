@@ -1,7 +1,7 @@
 # Codzienna aktualizacja bazy GdzieObejrzę z komputera autora.
 # Uruchamiana przez Harmonogram zadań Windows (zadanie „GdzieObejrze - aktualizacja bazy”).
 # Pobiera katalog z JustWatch, scala z bazą w index.html, zapisuje commit i wypycha na GitHuba.
-# Log: .cache\update.log w repozytorium.
+# Log: .cache\update.log w repozytorium. Po każdym uruchomieniu: dymek w Windows (scripts\notify.ps1).
 
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
@@ -11,6 +11,8 @@ $log = Join-Path $cache "update.log"
 $env:PYTHONIOENCODING = "utf-8"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $OutputEncoding = [Text.Encoding]::UTF8
+. (Join-Path $PSScriptRoot "notify.ps1")
+$script:lastOut = ""
 
 function Write-Log([string]$msg) {
     $line = "{0}  {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $msg
@@ -21,6 +23,7 @@ function Write-Log([string]$msg) {
 function Invoke-Step([string]$name, [scriptblock]$cmd) {
     Write-Log "== $name"
     $out = & $cmd 2>&1 | Out-String
+    $script:lastOut = $out
     if ($out.Trim()) { Add-Content -Path $log -Value $out.TrimEnd() -Encoding utf8 }
     if ($LASTEXITCODE -ne 0) { throw "${name}: kod wyjścia $LASTEXITCODE" }
 }
@@ -36,21 +39,33 @@ try {
     Invoke-Step "git pull" { git pull --rebase --quiet origin main }
     Invoke-Step "pobranie katalogu z JustWatch" { node scripts/fetch_catalog.mjs }
     Invoke-Step "scalenie z bazą" { python scripts/refresh.py }
+    # krótkie podsumowanie do powiadomienia
+    $o = $script:lastOut
+    $num = { param($re) $m = [regex]::Match($o, $re, "Multiline"); if ($m.Success) { $m.Groups[1].Value } else { "?" } }
+    $summary = "Tytułów: $(& $num '^było: \d+ -> jest: (\d+)') · nowe: $(& $num '^nowe: (\d+)') · usunięte: $(& $num '^usunięte: (\d+)') · zmiany platform: $(& $num '^zmiany platform: (\d+)') · zmiany ocen: $(& $num '^zmiany ocen: (\d+)')"
+    $newTitles = [regex]::Match($o, '^nowe: \d+ \[(.*)\]\s*$', "Multiline").Groups[1].Value
 
     git diff --quiet -- index.html sitemap.xml
     if ($LASTEXITCODE -eq 0) {
         Write-Log "Brak zmian w bazie — nic do wysłania."
+        $title = "aktualizacja bez zmian"
     } else {
         $date = Get-Date -Format "yyyy-MM-dd"
         Invoke-Step "commit" { git add index.html sitemap.xml; git commit --quiet -m "Automatyczna aktualizacja bazy ($date)" }
         Invoke-Step "push" { git push --quiet origin main }
         Write-Log "Wysłano aktualizację bazy na GitHuba."
+        $title = "baza zaktualizowana"
     }
     Write-Log "KONIEC (sukces)"
+    $body = "$(Get-Date -Format 'd.MM HH:mm') — $summary"
+    if ($newTitles) { $body += "`nNowe: $newTitles" }
+    Write-Log ("Powiadomienie: " + (Send-UpdateNotice $title $body))
     exit 0
 }
 catch {
     Write-Log "BŁĄD: $($_.Exception.Message)"
+    $msgErr = "$(Get-Date -Format 'd.MM HH:mm') — $($_.Exception.Message)`nSzczegóły: .cache\update.log w repozytorium."
+    Write-Log ("Powiadomienie: " + (Send-UpdateNotice "BŁĄD aktualizacji bazy" $msgErr))
     # przywróć index.html, jeśli scalenie zostało przerwane w połowie
     git -C $repo checkout -- index.html sitemap.xml 2>$null
     exit 1
