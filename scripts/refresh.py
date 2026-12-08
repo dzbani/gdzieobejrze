@@ -26,6 +26,7 @@ html = open(INDEX, encoding="utf-8").read()
 m = re.search(r'<script type="application/json" id="data">(.*?)</script>', html, re.S)
 db = json.loads(m.group(1).replace("<\\/", "</"))
 cat = json.load(open(os.path.join(DATA_DIR, "catalog.json"), encoding="utf-8"))
+CAT_IMDB = {(e["node"]["content"].get("externalIds") or {}).get("imdbId") for e in cat} - {None}
 top_path = os.path.join(DATA_DIR, "toplist.json")
 TOP = json.load(open(top_path, encoding="utf-8")) if os.path.exists(top_path) else {}
 
@@ -45,13 +46,18 @@ def find(n):
         for i in by_imdb.get(imdb, []):
             if i not in used and db[i]["typ"] == typ:
                 return i
+    # po tytule nie przejmuj wiersza, którego IMDb należy do innego tytułu z katalogu
+    # (np. dwa różne seriale „Lazarus” 2025 nie mogą zamienić się danymi)
+    def ok(i):
+        ri = db[i].get("imdb")
+        return i not in used and not (ri and ri != imdb and ri in CAT_IMDB)
     for i in by_key.get((norm(t), y, typ), []):
-        if i not in used:
+        if ok(i):
             return i
     if y:
         for dy in (1, -1):
             for i in by_key.get((norm(t), y + dy, typ), []):
-                if i not in used:
+                if ok(i):
                     return i
     return None
 
