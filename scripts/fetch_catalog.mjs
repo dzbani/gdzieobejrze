@@ -14,8 +14,16 @@ const API = "https://apis.justwatch.com/graphql";
 const PKGS = { nfx: "Netflix", prv: "Prime Video", mxx: "HBO Max", cpr: "Canal+", sst: "SkyShowtime" };
 const YEAR_MAX = new Date().getFullYear();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// błędy jako adnotacje GitHub Actions (widoczne publicznie, bez logowania)
+function fail(e) {
+  console.log("::error title=Pobranie katalogu::" + String((e && e.message) || e).replace(/\s+/g, " ").slice(0, 600));
+  process.exit(1);
+}
+process.on("uncaughtException", fail);
+process.on("unhandledRejection", fail);
 
 async function gql(query, variables, tries = 5) {
+  let last = "";
   for (let i = 0; i < tries; i++) {
     try {
       const r = await fetch(API, {
@@ -24,17 +32,18 @@ async function gql(query, variables, tries = 5) {
         body: JSON.stringify({ query, variables }),
       });
       const t = await r.text();
-      if (r.status === 429 || r.status >= 500) { await sleep(3000 * (i + 1)); continue; }
+      if (r.status === 429 || r.status >= 500) { last = r.status + " " + t.slice(0, 200); await sleep(3000 * (i + 1)); continue; }
       if (!r.ok) throw new Error(r.status + " " + t.slice(0, 300));
       const j = JSON.parse(t);
       if (j.errors && !j.data) throw new Error(JSON.stringify(j.errors).slice(0, 400));
       return j;
     } catch (e) {
+      last = String(e.message || e);
       if (i === tries - 1) throw e;
       await sleep(2000 * (i + 1));
     }
   }
-  throw new Error("brak odpowiedzi z JustWatch");
+  throw new Error("brak odpowiedzi z JustWatch: " + last);
 }
 
 const Q = `query Q($country: Country!, $language: Language!, $first: Int!, $after: String, $filter: TitleFilter) {
