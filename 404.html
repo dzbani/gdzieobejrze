@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nie ma takiej strony | GdzieObejrzę</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='16 8 68 84'><rect x='22' y='14' width='56' height='72' rx='6' fill='%23c7431f'/><rect x='29' y='21' width='9' height='9' rx='2' fill='%23211a16'/><rect x='62' y='21' width='9' height='9' rx='2' fill='%23211a16'/><rect x='29' y='37' width='9' height='9' rx='2' fill='%23211a16'/><rect x='62' y='37' width='9' height='9' rx='2' fill='%23211a16'/><rect x='29' y='69' width='9' height='9' rx='2' fill='%23211a16'/><rect x='62' y='69' width='9' height='9' rx='2' fill='%23211a16'/><path d='M43 44 l18 9 l-18 9 z' fill='%23f4f1ec'/></svg>">
+<meta name="theme-color" content="#211a16">
+<style>
+@font-face{font-family:'Oswald';font-weight:500 700;font-display:swap;src:url(/fonts/oswald-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:'Oswald';font-weight:500 700;font-display:swap;src:url(/fonts/oswald-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Space Grotesk';font-weight:500 700;font-display:swap;src:url(/fonts/space-grotesk-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1EFF}
+@font-face{font-family:'Space Grotesk';font-weight:500 700;font-display:swap;src:url(/fonts/space-grotesk-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--bg:#f4f1ec;--panel:#fff;--ink:#211a16;--ink-dim:#6b6058;--line:#ddd4c6;--accent:#c7431f;--accent-ink:#fff6ee}
+@media (prefers-color-scheme: dark){:root{--bg:#16130f;--panel:#211c17;--ink:#f2ead9;--ink-dim:#a89c8c;--line:#3a3129;--accent:#e2662e;--accent-ink:#1a0f08}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);
+  font-family:"Space Grotesk",system-ui,sans-serif;padding:32px 20px;line-height:1.5}
+main{max-width:560px;width:100%}
+.brand{display:flex;align-items:flex-start;gap:4px;text-decoration:none;color:var(--accent);margin-bottom:28px}
+.brand svg{width:60px;height:auto}
+.brand span{font-family:"Oswald",sans-serif;font-weight:600;font-size:2.2rem;line-height:.98}
+.code{font-family:"Oswald",sans-serif;font-weight:600;font-size:clamp(4rem,16vw,6rem);line-height:1;margin:0;color:var(--accent)}
+h1{font-size:1.5rem;margin:8px 0 6px}
+p{margin:0 0 20px;color:var(--ink-dim)}
+form{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+input{flex:1 1 240px;font:inherit;font-size:1.05rem;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button,.home{font:inherit;font-weight:600;border-radius:999px;padding:11px 20px;cursor:pointer;border:1.5px solid var(--accent);text-decoration:none;display:inline-block}
+button{background:var(--accent);color:var(--accent-ink)}
+.home{color:var(--accent)}
+.home:hover{background:var(--accent);color:var(--accent-ink)}
+</style>
+<main>
+  <a class="brand" href="/" aria-label="GdzieObejrzę — strona główna">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="16 8 68 84" aria-hidden="true">
+      <rect x="22" y="14" width="56" height="72" rx="6" fill="#c7431f"/>
+      <g fill="#211a16">
+        <rect x="29" y="21" width="9" height="9" rx="2"/><rect x="62" y="21" width="9" height="9" rx="2"/>
+        <rect x="29" y="37" width="9" height="9" rx="2"/><rect x="62" y="37" width="9" height="9" rx="2"/>
+        <rect x="29" y="69" width="9" height="9" rx="2"/><rect x="62" y="69" width="9" height="9" rx="2"/>
+      </g>
+      <path d="M43 44 l18 9 l-18 9 z" fill="#f4f1ec"/>
+    </svg>
+    <span>Gdzie<br>Obejrzę</span>
+  </a>
+  <p class="code">404</p>
+  <h1>Nie ma takiej strony</h1>
+  <p>Ten adres nie istnieje albo został zmieniony. Wpisz tytuł filmu lub serialu, a sprawdzimy, gdzie go obejrzysz.</p>
+  <form action="/" method="get" role="search">
+    <input type="search" name="q" id="q" placeholder="Wpisz film lub serial, np. Diuna…" aria-label="Szukaj tytułu" autocomplete="off">
+    <button type="submit">Szukaj</button>
+  </form>
+  <a class="home" href="/">← Wróć do strony głównej</a>
+</main>
+<script>
+// podpowiedz frazę z błędnego adresu, np. /diuna-2021 → „diuna”
+(function(){
+  try{
+    var seg = decodeURIComponent(location.pathname).split('/').filter(Boolean).pop() || '';
+    seg = seg.replace(/\.(html?|php)$/i,'').replace(/[-_+.]+/g,' ').replace(/\s(19|20)\d\d$/,'').trim();
+    if (seg && seg.length <= 60 && !/^(index|404)$/i.test(seg)) document.getElementById('q').value = seg;
+  }catch(e){}
+})();
+</script>
+</html>
