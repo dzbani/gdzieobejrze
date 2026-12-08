@@ -1,14 +1,10 @@
-name: Codzienna aktualizacja bazy
+name: Aktualizacja bazy (ręczna, w chmurze)
 
+# Codzienne uruchamianie wyłączone: JustWatch odpowiada serwerom GitHuba „429 Too Many Requests”.
+# Codzienna aktualizacja działa z komputera autora (scripts/update_local.ps1 + Harmonogram zadań Windows).
+# Tę akcję można uruchomić ręcznie: Actions → ta akcja → Run workflow.
 on:
-  schedule:
-    - cron: "15 4 * * *"   # codziennie ok. 5:15 czasu polskiego (zimą), 6:15 latem
-  workflow_dispatch: {}     # ręczne uruchomienie: Actions → ta akcja → Run workflow
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/update-database.yml"
-      - "scripts/**"
+  workflow_dispatch: {}
 
 permissions:
   contents: write
