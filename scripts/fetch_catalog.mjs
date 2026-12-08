@@ -1,6 +1,6 @@
 // Pobiera z JustWatch (Polska) wszystkie filmy i seriale dostępne w abonamencie
 // na Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime oraz TOP 10 popularności.
-// Wynik: <DATA_DIR>/catalog.json i <DATA_DIR>/toplist.json
+// Wynik: <DATA_DIR>/catalog.json, toplist.json (TOP 10 ogółem) i toplist_pkg.json (TOP każdej platformy)
 // DATA_DIR = zmienna środowiskowa albo folder .cache w repozytorium.
 import fs from "node:fs";
 import path from "node:path";
@@ -117,3 +117,18 @@ for (const t of ["MOVIE", "SHOW"]) {
   console.log("TOP", t, j.data.popularTitles.edges.map((e, i) => `${i + 1}. ${e.node.content.title}`).join(" | "));
 }
 fs.writeFileSync(path.join(DATA_DIR, "toplist.json"), JSON.stringify(top));
+
+// TOP 10 każdej platformy osobno (filmy i seriale); pobieramy 15, bo część pozycji
+// może wypaść z katalogu (np. rok spoza zakresu) — strona pokazuje pierwsze 10 obecnych
+const topPkg = {};
+for (const pkg of Object.keys(PKGS)) {
+  topPkg[pkg] = {};
+  for (const t of ["MOVIE", "SHOW"]) {
+    const j = await gql(QT.replace("first: 10", "first: 15"), { country: "PL", language: "pl",
+      filter: { packages: [pkg], monetizationTypes: ["FLATRATE"], objectTypes: [t] } });
+    j.data.popularTitles.edges.forEach((e, i) => { topPkg[pkg][e.node.id] = i + 1; });
+    console.log("TOP", PKGS[pkg], t, j.data.popularTitles.edges.slice(0, 10).map((e, i) => `${i + 1}. ${e.node.content.title}`).join(" | "));
+    await sleep(300);
+  }
+}
+fs.writeFileSync(path.join(DATA_DIR, "toplist_pkg.json"), JSON.stringify(topPkg));

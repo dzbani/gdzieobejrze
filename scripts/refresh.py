@@ -29,6 +29,12 @@ cat = json.load(open(os.path.join(DATA_DIR, "catalog.json"), encoding="utf-8"))
 CAT_IMDB = {(e["node"]["content"].get("externalIds") or {}).get("imdbId") for e in cat} - {None}
 top_path = os.path.join(DATA_DIR, "toplist.json")
 TOP = json.load(open(top_path, encoding="utf-8")) if os.path.exists(top_path) else {}
+# TOP każdej platformy: {"nfx": {id_justwatch: miejsce}, ...} -> pole kp {"n": miejsce, ...}
+topp_path = os.path.join(DATA_DIR, "toplist_pkg.json")
+TOPP = json.load(open(topp_path, encoding="utf-8")) if os.path.exists(topp_path) else {}
+def kp(node_id):
+    out = {LPRE[pkg][0]: ranks[node_id] for pkg, ranks in TOPP.items() if pkg in LPRE and node_id in ranks}
+    return out or None
 
 by_imdb = collections.defaultdict(list)
 by_key = collections.defaultdict(list)
@@ -116,8 +122,9 @@ for e in cat:
     i = matches.get(n["id"])
     if i is not None:
         r = dict(db[i])
-        r.pop("k", None)
+        r.pop("k", None); r.pop("kp", None)
         if n["id"] in TOP: r["k"] = TOP[n["id"]]
+        if kp(n["id"]): r["kp"] = kp(n["id"])
         if r["p"] != p:
             plat.append((r["t"], r.get("y"), r["p"], p))
         r["p"] = p
@@ -160,6 +167,7 @@ for e in cat:
         if lk: row["u"] = lk
         row["a"] = TODAY
         if n["id"] in TOP: row["k"] = TOP[n["id"]]
+        if kp(n["id"]): row["kp"] = kp(n["id"])
         new_db.append(row); added.append(row)
 
 removed = [db[i] for i in range(len(db)) if i not in used]
@@ -187,6 +195,8 @@ for x in plat[:20]: print("   ", x)
 print("zmiany ocen:", rat)
 print("ujednolicone gatunki:", gfixed)
 print("TOP 10:", sorted(((r["typ"], r["k"], r["t"]) for r in new_db if "k" in r)))
+for L in "nphcs":
+    print("TOP", L, sorted(((r["typ"], r["kp"][L], r["t"]) for r in new_db if L in r.get("kp", {}))))
 
 # bezpieczniki: nie publikuj, gdy pobranie wyraźnie się nie udało
 counts = collections.Counter(p for r in new_db for p in r["p"])
