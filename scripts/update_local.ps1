@@ -38,6 +38,7 @@ try {
 
     Invoke-Step "git pull" { git pull --rebase --quiet origin main }
     Invoke-Step "pobranie katalogu z JustWatch" { node scripts/fetch_catalog.mjs }
+    Invoke-Step "TOP 10 platform z API (Streaming Availability)" { python scripts/fetch_top_api.py }
     Invoke-Step "scalenie z bazą" { python scripts/refresh.py }
     # krótkie podsumowanie do powiadomienia
     $o = $script:lastOut

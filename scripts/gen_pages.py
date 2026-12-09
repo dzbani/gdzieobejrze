@@ -86,6 +86,8 @@ def pop_note(p, typ):
     m = (TOPSRC.get(LETTER[p]) or {}).get(typ)
     if m:
         dd = datetime.date.fromisoformat(m["d"])
+        if m.get("z") == "api":
+            return f"oficjalny ranking {p} w Polsce · stan na {dd.day} {MONTHS_GEN[dd.month - 1]}"
         if m.get("z") == "flixpatrol":
             return f"ranking dzienny oglądalności w Polsce wg FlixPatrol · stan na {dd.day} {MONTHS_GEN[dd.month - 1]}"
         return f"ranking {p} w Polsce (z aplikacji) · stan na {dd.day} {MONTHS_GEN[dd.month - 1]}"
@@ -222,7 +224,7 @@ def page(path, title, desc, h1, intro_html, body_html, crumbs, itemlist=None):
   <p class="cta"><a class="btn" href="/">Przeszukaj całą bazę ({nf(len(DB))} tytułów) →</a></p>
 </main>
 <footer>
-  <strong>GdzieObejrzę</strong> &mdash; niezależny, bezpłatny katalog filmów i seriali dostępnych w&nbsp;abonamencie na Netflix, Prime Video, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. Dane z&nbsp;<a href="https://www.justwatch.com/pl" target="_blank" rel="noopener">JustWatch</a>, oceny z&nbsp;IMDb, stan na {STAN}. Strona nie jest powiązana z&nbsp;żadną z&nbsp;platform. Błędy i&nbsp;uwagi: <a href="mailto:mb@daybyday.today">mb@daybyday.today</a>.<br>
+  <strong>GdzieObejrzę</strong> &mdash; niezależny, bezpłatny katalog filmów i seriali dostępnych w&nbsp;abonamencie na Netflix, Prime Video, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. Dane z&nbsp;<a href="https://www.justwatch.com/pl" target="_blank" rel="noopener">JustWatch</a>, oceny z&nbsp;IMDb, rankingi TOP 10: informacje o&nbsp;dostępności dostarcza <a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>, stan na {STAN}. Strona nie jest powiązana z&nbsp;żadną z&nbsp;platform. Błędy i&nbsp;uwagi: <a href="mailto:mb@daybyday.today">mb@daybyday.today</a>.<br>
   <button type="button" class="linkbtn" id="consentSettings">Zmień ustawienia statystyk</button>
   <p class="footer-copy">&copy; gdzieobejrze.pl</p>
 </footer>

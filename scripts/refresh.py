@@ -240,6 +240,45 @@ if os.path.exists(mp):
             TOPSRC.setdefault(L, {})[typ] = {"d": dstr, "z": zrodlo}
             print("ręczny TOP", pn, typ, "dopasowano", len(found), "z", len(titles))
 
+# oficjalny TOP 10 platform z API (scripts/fetch_top_api.py) ma pierwszeństwo przed ręcznym, gdy świeży (<= 2 dni)
+ap = os.path.join(DATA_DIR, "top_api.json")
+if os.path.exists(ap):
+    api = json.load(open(ap, encoding="utf-8"))
+    try:
+        api_age = (TODAY_D - datetime.date.fromisoformat(api["date"])).days
+    except Exception:
+        api_age = 99
+    names = {"n": "Netflix", "p": "Prime Video", "h": "HBO Max", "c": "Canal+", "s": "SkyShowtime"}
+    for L in "nphc":
+        for typ in ("film", "serial"):
+            items = (api.get(L) or {}).get(typ) or []
+            if len(items) < 5 or api_age > 2: continue
+            pn = names[L]
+            pool = [r for r in new_db if r["typ"] == typ and pn in r["p"]]
+            by_im = {}
+            for r in sorted(pool, key=lambda r: r["y"]):
+                if r.get("imdb"): by_im[r["imdb"]] = r
+            found = {}
+            for rank, it in enumerate(items, 1):
+                r = by_im.get(it.get("imdb"))
+                if r is None:
+                    for t in (it.get("t"), it.get("ot")):
+                        if t:
+                            r, _ = match_title(t, pool, load_aliases())
+                            if r: break
+                if r is not None: found[rank] = r
+                else: print("UWAGA TOP z API: brak w bazie:", pn, typ, rank, it.get("t"))
+            if len(found) < 5:
+                print("UWAGA TOP z API pominięty (za mało dopasowań):", pn, typ, len(found), "z", len(items)); continue
+            for r in pool:
+                if "kp" in r and L in r["kp"]:
+                    del r["kp"][L]
+                    if not r["kp"]: del r["kp"]
+            for rank, r in found.items():
+                r.setdefault("kp", {})[L] = rank
+            TOPSRC.setdefault(L, {})[typ] = {"d": api["date"], "z": "api"}
+            print("TOP z API", pn, typ, "dopasowano", len(found), "z", len(items))
+
 print("było:", len(db), "-> jest:", len(new_db))
 print("nowe:", len(added), [(r["t"], r["y"], r["p"]) for r in added])
 print("usunięte:", len(removed), [(r["t"], r.get("y"), r["p"]) for r in removed])
