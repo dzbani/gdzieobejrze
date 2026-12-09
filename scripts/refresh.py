@@ -26,6 +26,22 @@ html = open(INDEX, encoding="utf-8").read()
 m = re.search(r'<script type="application/json" id="data">(.*?)</script>', html, re.S)
 db = json.loads(m.group(1).replace("<\\/", "</"))
 cat = json.load(open(os.path.join(DATA_DIR, "catalog.json"), encoding="utf-8"))
+# tytuły z rankingów, których pobranie katalogu nie zwróciło (top_dodatkowe.json, ważne 14 dni)
+from rank_match import match_title, load_aliases
+_ex = os.path.join(ROOT, "top_dodatkowe.json")
+if os.path.exists(_ex):
+    _by_id = {e["node"]["id"]: e for e in cat}
+    _n = 0
+    for e in json.load(open(_ex, encoding="utf-8")):
+        if (TODAY_D - datetime.date.fromisoformat(e["data"])).days > 14:
+            continue
+        if e["node"]["id"] in _by_id:
+            for k in e["pkgs"]:
+                if k not in _by_id[e["node"]["id"]]["pkgs"]:
+                    _by_id[e["node"]["id"]]["pkgs"].append(k); _n += 1
+        else:
+            cat.append({"node": e["node"], "pkgs": list(e["pkgs"])}); _by_id[e["node"]["id"]] = cat[-1]; _n += 1
+    print("tytuły dodatkowe z rankingów:", _n)
 CAT_IMDB = {(e["node"]["content"].get("externalIds") or {}).get("imdbId") for e in cat} - {None}
 top_path = os.path.join(DATA_DIR, "toplist.json")
 TOP = json.load(open(top_path, encoding="utf-8")) if os.path.exists(top_path) else {}
@@ -194,22 +210,24 @@ if os.path.exists(mp):
     man = json.load(open(mp, encoding="utf-8"))
     for L, spec in man.items():
         if L.startswith("_") or not isinstance(spec, dict): continue
-        try:
-            age = (TODAY_D - datetime.date.fromisoformat(spec["data"])).days
-        except Exception:
-            continue
         for typ in ("film", "serial"):
+            # data i źródło mogą być wspólne dla platformy albo osobne dla filmów i seriali
+            dstr = spec.get("data_" + typ, spec.get("data"))
+            zrodlo = spec.get("zrodlo_" + typ, spec.get("zrodlo", "app"))
+            try:
+                age = (TODAY_D - datetime.date.fromisoformat(dstr)).days
+            except Exception:
+                continue
             titles = spec.get(typ) or []
             if not titles or age > 8: continue
             names = {"n": "Netflix", "p": "Prime Video", "h": "HBO Max", "c": "Canal+", "s": "SkyShowtime"}
             pn = names[L]
             pool = [r for r in new_db if r["typ"] == typ and pn in r["p"]]
             found = {}
+            aliases = load_aliases()
             for rank, t in enumerate(titles, 1):
-                tl = t.lower()
-                hit = [r for r in pool if r["t"].lower() == tl or (r.get("ot") or "").lower() == tl]
-                if len(hit) > 1: hit.sort(key=lambda r: -r["y"])
-                if hit: found[rank] = hit[0]
+                hit, how = match_title(t, pool, aliases)
+                if hit: found[rank] = hit
                 else: print("UWAGA ręczny TOP: brak w bazie:", pn, typ, rank, t)
             if len(found) < 5:
                 print("UWAGA ręczny TOP pominięty (za mało dopasowań):", pn, typ); continue
@@ -219,7 +237,7 @@ if os.path.exists(mp):
                     if not r["kp"]: del r["kp"]
             for rank, r in found.items():
                 r.setdefault("kp", {})[L] = rank
-            TOPSRC.setdefault(L, {})[typ] = {"d": spec["data"], "z": spec.get("zrodlo", "app")}
+            TOPSRC.setdefault(L, {})[typ] = {"d": dstr, "z": zrodlo}
             print("ręczny TOP", pn, typ, "dopasowano", len(found), "z", len(titles))
 
 print("było:", len(db), "-> jest:", len(new_db))

@@ -1,0 +1,125 @@
+[
+  {
+    "node": {
+      "id": "ts505253",
+      "objectType": "SHOW",
+      "objectId": 505253,
+      "content": {
+        "title": "Wśród nocnej ciszy",
+        "originalTitle": "Wśród nocnej ciszy",
+        "originalReleaseYear": 2026,
+        "runtime": 57,
+        "genres": [
+          {
+            "shortName": "crm",
+            "translation": "Kryminał"
+          },
+          {
+            "shortName": "drm",
+            "translation": "Dramat"
+          },
+          {
+            "shortName": "trl",
+            "translation": "Mystery & Thriller"
+          }
+        ],
+        "externalIds": {
+          "imdbId": null
+        },
+        "scoring": {
+          "imdbScore": null,
+          "imdbVotes": null
+        },
+        "productionCountries": [
+          "PL"
+        ]
+      },
+      "offers": [
+        {
+          "standardWebURL": "https://play.hbomax.com/video/watch/bc038e4c-8519-4b9e-812b-ca261cc7345c?utm_source=universal_search",
+          "package": {
+            "shortName": "mxx"
+          }
+        },
+        {
+          "standardWebURL": "https://play.hbomax.com/video/watch/bc038e4c-8519-4b9e-812b-ca261cc7345c?utm_source=universal_search",
+          "package": {
+            "shortName": "mxx"
+          }
+        },
+        {
+          "standardWebURL": "https://play.hbomax.com/video/watch/bc038e4c-8519-4b9e-812b-ca261cc7345c?utm_source=universal_search",
+          "package": {
+            "shortName": "mxx"
+          }
+        }
+      ]
+    },
+    "pkgs": [
+      "mxx"
+    ],
+    "data": "2026-12-09"
+  },
+  {
+    "node": {
+      "id": "tm2994905",
+      "objectType": "MOVIE",
+      "objectId": 2994905,
+      "content": {
+        "title": "Perfekcyjni kłamcy",
+        "originalTitle": "Perfectos mentirosos",
+        "originalReleaseYear": 2026,
+        "runtime": 108,
+        "genres": [
+          {
+            "shortName": "drm",
+            "translation": "Dramat"
+          },
+          {
+            "shortName": "trl",
+            "translation": "Mystery & Thriller"
+          },
+          {
+            "shortName": "rma",
+            "translation": "Romans"
+          }
+        ],
+        "externalIds": {
+          "imdbId": null
+        },
+        "scoring": {
+          "imdbScore": null,
+          "imdbVotes": null
+        },
+        "productionCountries": [
+          "ES",
+          "US"
+        ]
+      },
+      "offers": [
+        {
+          "standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.0471431b-a731-40da-914c-81d566f66947",
+          "package": {
+            "shortName": "prv"
+          }
+        },
+        {
+          "standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.0471431b-a731-40da-914c-81d566f66947",
+          "package": {
+            "shortName": "prv"
+          }
+        },
+        {
+          "standardWebURL": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.0471431b-a731-40da-914c-81d566f66947",
+          "package": {
+            "shortName": "prv"
+          }
+        }
+      ]
+    },
+    "pkgs": [
+      "prv"
+    ],
+    "data": "2026-12-09"
+  }
+]

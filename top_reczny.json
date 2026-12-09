@@ -1,5 +1,5 @@
 {
-  "_opis": "Ręczny TOP 10 platform (przepisany z aplikacji). Klucze: n=Netflix, p=Prime Video, h=HBO Max, c=Canal+, s=SkyShowtime. Listy tytułów po kolei od 1. miejsca. Dane starsze niż 8 dni są ignorowane (wraca ranking JustWatch).",
+  "_opis": "Ręczny TOP 10 platform (z aplikacji lub FlixPatrol). Klucze: n=Netflix, p=Prime Video, h=HBO Max, c=Canal+, s=SkyShowtime. Listy po kolei od 1. miejsca; data_film/data_serial i zrodlo_film/zrodlo_serial (lub wspólne data/zrodlo). Starsze niż 8 dni są ignorowane (wraca ranking JustWatch). Uzupełnia je scripts/wklej_ranking.py.",
   "n": {
     "data": "2026-12-09",
     "film": [
@@ -29,8 +29,6 @@
     "zrodlo": "app"
   },
   "h": {
-    "data": "2026-12-08",
-    "zrodlo": "flixpatrol",
     "film": [
       "Dragonkeeper",
       "After the Hunt",
@@ -54,11 +52,13 @@
       "Melania Rea",
       "YAGA",
       "Kuba Wojewódzki"
-    ]
+    ],
+    "data_film": "2026-12-08",
+    "zrodlo_film": "flixpatrol",
+    "data_serial": "2026-12-08",
+    "zrodlo_serial": "flixpatrol"
   },
   "p": {
-    "data": "2026-12-08",
-    "zrodlo": "flixpatrol",
     "film": [
       "The Man with the Bag",
       "Clashing Through the Snow",
@@ -82,11 +82,13 @@
       "The Terminal List",
       "The Chosen",
       "Reacher"
-    ]
+    ],
+    "data_film": "2026-12-08",
+    "zrodlo_film": "flixpatrol",
+    "data_serial": "2026-12-08",
+    "zrodlo_serial": "flixpatrol"
   },
   "s": {
-    "data": "2026-12-08",
-    "zrodlo": "flixpatrol",
     "film": [
       "Scary Movie",
       "Michael",
@@ -110,6 +112,10 @@
       "The Irrational",
       "Transplant",
       "Star Trek: Short Treks"
-    ]
+    ],
+    "data_film": "2026-12-08",
+    "zrodlo_film": "flixpatrol",
+    "data_serial": "2026-12-08",
+    "zrodlo_serial": "flixpatrol"
   }
 }

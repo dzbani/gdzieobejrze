@@ -65,6 +65,19 @@ try {
     }
     Write-Log "KONIEC (sukces)"
     $body = "$(Get-Date -Format 'd.MM HH:mm') — $summary"
+    # przypomnienie, gdy ręczne rankingi TOP 10 się starzeją (ważne 8 dni)
+    try {
+        $man = Get-Content (Join-Path $repo "top_reczny.json") -Raw -Encoding utf8 | ConvertFrom-Json
+        $dates = @()
+        foreach ($pl in $man.PSObject.Properties) {
+            if ($pl.Name.StartsWith("_")) { continue }
+            foreach ($f in $pl.Value.PSObject.Properties) { if ($f.Name -like "data*") { $dates += [datetime]$f.Value } }
+        }
+        if ($dates.Count) {
+            $age = [int]((Get-Date).Date - ($dates | Sort-Object | Select-Object -First 1).Date).TotalDays
+            if ($age -ge 6) { $body += "`nRankingi TOP 10 mają do $age dni (wygasają po 8) — uruchom: python scripts\wklej_ranking.py" }
+        }
+    } catch { Write-Log "Przypomnienie o rankingach: $($_.Exception.Message)" }
     if ($newTitles) { $body += "`nNowe: $newTitles" }
     Write-Log ("Powiadomienie: " + (Send-UpdateNotice $title $body))
     exit 0
