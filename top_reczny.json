@@ -25,6 +25,91 @@
       "World War II: Behind Enemy Lines",
       "Porwanie Toos Van der Valk",
       "Ciało"
+    ],
+    "zrodlo": "app"
+  },
+  "h": {
+    "data": "2026-12-08",
+    "zrodlo": "flixpatrol",
+    "film": [
+      "Dragonkeeper",
+      "After the Hunt",
+      "The End of Oak Street",
+      "Audrey's Children",
+      "Normal",
+      "The Hunger Games: Catching Fire",
+      "The Great Gatsby",
+      "Practical Magic",
+      "The Hunger Games: Mockingjay – Part 1",
+      "The Hunger Games: Mockingjay – Part 2"
+    ],
+    "serial": [
+      "Silent Night",
+      "The Gilded Age",
+      "Na Wspólnej",
+      "The Art of Deception",
+      "Kuchenne rewolucje",
+      "Życie na Kredycie",
+      "The Good Daughter",
+      "Melania Rea",
+      "YAGA",
+      "Kuba Wojewódzki"
+    ]
+  },
+  "p": {
+    "data": "2026-12-08",
+    "zrodlo": "flixpatrol",
+    "film": [
+      "The Man with the Bag",
+      "Clashing Through the Snow",
+      "It's Christmas, Carol!",
+      "I Believe in Santa 2",
+      "Hokum",
+      "Superdeep",
+      "The Mongoose",
+      "Perfect Liars",
+      "Force of Nature: The Dry 2",
+      "Red One"
+    ],
+    "serial": [
+      "Blade Runner 2099",
+      "The Lord of the Rings: The Rings of Power",
+      "SOR",
+      "Campus Drivers",
+      "Naked Attraction. Poland",
+      "Off Campus",
+      "Friz i Wersow. W drodze",
+      "The Terminal List",
+      "The Chosen",
+      "Reacher"
+    ]
+  },
+  "s": {
+    "data": "2026-12-08",
+    "zrodlo": "flixpatrol",
+    "film": [
+      "Scary Movie",
+      "Michael",
+      "Passenger",
+      "Significant Other",
+      "King Ivory",
+      "In Cold Light",
+      "Night Patrol",
+      "The Super Mario Galaxy Movie",
+      "Hallow Road",
+      "In Merry Measure"
+    ],
+    "serial": [
+      "Genialna M.",
+      "The F Ward",
+      "Tulsa King",
+      "Dexter: Resurrection",
+      "Sweetpea",
+      "Marshals",
+      "MobLand",
+      "The Irrational",
+      "Transplant",
+      "Star Trek: Short Treks"
     ]
   }
 }

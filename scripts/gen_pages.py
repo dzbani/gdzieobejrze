@@ -83,9 +83,11 @@ def plat_url(r, p):
     return v if v.startswith("http") else PREFIX[k] + v
 
 def pop_note(p, typ):
-    d = (TOPSRC.get(LETTER[p]) or {}).get(typ)
-    if d:
-        dd = datetime.date.fromisoformat(d)
+    m = (TOPSRC.get(LETTER[p]) or {}).get(typ)
+    if m:
+        dd = datetime.date.fromisoformat(m["d"])
+        if m.get("z") == "flixpatrol":
+            return f"ranking dzienny oglądalności w Polsce wg FlixPatrol · stan na {dd.day} {MONTHS_GEN[dd.month - 1]}"
         return f"ranking {p} w Polsce (z aplikacji) · stan na {dd.day} {MONTHS_GEN[dd.month - 1]}"
     return f"popularność w Polsce wg JustWatch · {STAN}"
 
@@ -154,7 +156,7 @@ def item_li(r, rank=None, show_plats=True):
 
 def section(title, note, rows, numbered=True, show_plats=True, sid=None):
     if not rows: return ""
-    lis = "".join(item_li(r, i + 1 if numbered else None, show_plats) for i, r in enumerate(rows))
+    lis = "".join(item_li(r, (r.get("_rk") or i + 1) if numbered else None, show_plats) for i, r in enumerate(rows))
     idattr = f' id="{sid}"' if sid else ""
     note_html = f'<span class="sec-note">{e(note)}</span>' if note else ""
     return (f'<section class="sec"{idattr}><div class="sec-head"><h2>{e(title)}</h2>{note_html}</div>'
@@ -248,7 +250,8 @@ def plat_rows(p, typ=None):
 
 def popular(p, typ):
     L = LETTER[p]
-    return sorted([r for r in DB if r["typ"] == typ and (r.get("kp") or {}).get(L)], key=lambda r: r["kp"][L])[:10]
+    rows = sorted([r for r in DB if r["typ"] == typ and (r.get("kp") or {}).get(L)], key=lambda r: r["kp"][L])[:10]
+    return [dict(r, _rk=r["kp"][L]) for r in rows]
 
 def newest(rows, days=14, limit=20):
     from_d = (datetime.date.fromisoformat(LATEST_A) - datetime.timedelta(days=days)).isoformat()

@@ -211,7 +211,7 @@ if os.path.exists(mp):
                 if len(hit) > 1: hit.sort(key=lambda r: -r["y"])
                 if hit: found[rank] = hit[0]
                 else: print("UWAGA ręczny TOP: brak w bazie:", pn, typ, rank, t)
-            if len(found) < max(3, len(titles) - 3):
+            if len(found) < 5:
                 print("UWAGA ręczny TOP pominięty (za mało dopasowań):", pn, typ); continue
             for r in pool:
                 if "kp" in r and L in r["kp"]:
@@ -219,7 +219,7 @@ if os.path.exists(mp):
                     if not r["kp"]: del r["kp"]
             for rank, r in found.items():
                 r.setdefault("kp", {})[L] = rank
-            TOPSRC.setdefault(L, {})[typ] = spec["data"]
+            TOPSRC.setdefault(L, {})[typ] = {"d": spec["data"], "z": spec.get("zrodlo", "app")}
             print("ręczny TOP", pn, typ, "dopasowano", len(found), "z", len(titles))
 
 print("było:", len(db), "-> jest:", len(new_db))
