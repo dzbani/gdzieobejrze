@@ -117,5 +117,35 @@
     "zrodlo_film": "flixpatrol",
     "data_serial": "2026-12-08",
     "zrodlo_serial": "flixpatrol"
+  },
+  "c": {
+    "film": [
+      "Pomoc domowa",
+      "Ojczyzna",
+      "Bez końca",
+      "Samotnik",
+      "Strefa uderzenia",
+      "Polowanie",
+      "Księga luster",
+      "Norymberga",
+      "Desperat",
+      "Nienawistna ósemka"
+    ],
+    "data_film": "2026-12-09",
+    "zrodlo_film": "app",
+    "serial": [
+      "Odsiadka 2",
+      "The Office PL",
+      "Wśród nocnej ciszy",
+      "Zaginiona",
+      "Yellowjackets",
+      "Polonia Bydgoszcz",
+      "S.W.A.T. Exiles",
+      "Naruto",
+      "Rycerze Doliny Rozdupy",
+      "Szepty mroku"
+    ],
+    "data_serial": "2026-12-09",
+    "zrodlo_serial": "app"
   }
 }
