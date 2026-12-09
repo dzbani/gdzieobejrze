@@ -87,7 +87,7 @@ def pop_note(p, typ):
     if m:
         dd = datetime.date.fromisoformat(m["d"])
         if m.get("z") == "api":
-            return f"oficjalny ranking {p} w Polsce · stan na {dd.day} {MONTHS_GEN[dd.month - 1]}"
+            return f"ranking {p} w Polsce, kolejność wg oficjalnej listy platformy · stan na {dd.day} {MONTHS_GEN[dd.month - 1]}"
         if m.get("z") == "flixpatrol":
             return f"ranking dzienny oglądalności w Polsce wg FlixPatrol · stan na {dd.day} {MONTHS_GEN[dd.month - 1]}"
         return f"ranking {p} w Polsce (z aplikacji) · stan na {dd.day} {MONTHS_GEN[dd.month - 1]}"

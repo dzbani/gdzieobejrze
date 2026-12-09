@@ -1266,7 +1266,7 @@ function renderPlatTop(){
   let mdate = "";
   if(man){ const d = new Date(man + "T00:00:00"); mdate = d.getDate() + " " + ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"][d.getMonth()]; }
   document.getElementById("platTopNote").textContent = man
-    ? (mz === "api" ? `oficjalny ranking ${p} w Polsce · stan na ${mdate}` : mz === "flixpatrol" ? `ranking dzienny oglądalności w Polsce wg FlixPatrol · stan na ${mdate}` : `ranking ${p} w Polsce, z aplikacji · stan na ${mdate}`)
+    ? (mz === "api" ? `ranking ${p} w Polsce, kolejność wg oficjalnej listy platformy · stan na ${mdate}` : mz === "flixpatrol" ? `ranking dzienny oglądalności w Polsce wg FlixPatrol · stan na ${mdate}` : `ranking ${p} w Polsce, z aplikacji · stan na ${mdate}`)
     : `najpopularniejsze w Polsce na ${p} wg JustWatch${stan ? " · stan na " + stan[1] : ""}`;
   const tabs = document.getElementById("platTopTabs");
   tabs.innerHTML = "";
