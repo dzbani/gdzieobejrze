@@ -169,12 +169,12 @@ def chips(links):
 
 def page(path, title, desc, h1, intro_html, body_html, crumbs, itemlist=None):
     url = f"{SITE}{path}"
-    full_title = f"{title} | GdzieObejrzę" if len(title) <= 46 else title
+    full_title = f"{title} | Gdzie Obejrzę" if len(title) <= 46 else title
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + h} for i, (n, h) in enumerate(crumbs)]}
     ld = [bc]
     page_ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": h1, "url": url,
-               "description": desc, "inLanguage": "pl-PL", "isPartOf": {"@type": "WebSite", "name": "GdzieObejrzę", "url": SITE + "/"},
+               "description": desc, "inLanguage": "pl-PL", "isPartOf": {"@type": "WebSite", "name": "Gdzie Obejrzę", "url": SITE + "/"},
                "dateModified": TODAY}
     if itemlist:
         page_ld["mainEntity"] = {"@type": "ItemList", "itemListElement": [
@@ -200,7 +200,7 @@ def page(path, title, desc, h1, intro_html, body_html, crumbs, itemlist=None):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:locale" content="pl_PL">
-<meta property="og:site_name" content="GdzieObejrzę">
+<meta property="og:site_name" content="Gdzie Obejrzę">
 <meta property="og:image" content="{SITE}/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -212,7 +212,7 @@ def page(path, title, desc, h1, intro_html, body_html, crumbs, itemlist=None):
 <link rel="stylesheet" href="/lista.css">
 <script>(function(){{try{{var s=localStorage.getItem('theme');if(s==='dark'||s==='light')document.documentElement.setAttribute('data-theme',s);}}catch(e){{}}}})();</script>
 <header class="top">
-  <a class="brand" href="/" aria-label="GdzieObejrzę — strona główna">{LOGO}<span>Gdzie<br>Obejrzę</span></a>
+  <a class="brand" href="/" aria-label="Gdzie Obejrzę — strona główna">{LOGO}<span>Gdzie<br>Obejrzę</span></a>
   <form class="find" action="/" method="get" role="search"><input type="search" name="q" placeholder="Szukaj filmu lub serialu…" aria-label="Szukaj tytułu"><button type="submit">Szukaj</button></form>
 </header>
 {top_nav()}
@@ -224,7 +224,7 @@ def page(path, title, desc, h1, intro_html, body_html, crumbs, itemlist=None):
   <p class="cta"><a class="btn" href="/">Przeszukaj całą bazę ({nf(len(DB))} tytułów) →</a></p>
 </main>
 <footer>
-  <strong>GdzieObejrzę</strong> &mdash; niezależny, bezpłatny katalog filmów i seriali dostępnych w&nbsp;abonamencie na Netflix, Prime Video, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. Dane z&nbsp;<a href="https://www.justwatch.com/pl" target="_blank" rel="noopener">JustWatch</a>, oceny z&nbsp;IMDb, rankingi TOP 10: informacje o&nbsp;dostępności dostarcza <a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>, stan na {STAN}. Strona nie jest powiązana z&nbsp;żadną z&nbsp;platform. Błędy i&nbsp;uwagi: <a href="mailto:mb@daybyday.today">mb@daybyday.today</a>.<br>
+  <strong>Gdzie Obejrzę</strong> &mdash; niezależny, bezpłatny katalog filmów i seriali dostępnych w&nbsp;abonamencie na Netflix, Prime Video, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. Dane z&nbsp;<a href="https://www.justwatch.com/pl" target="_blank" rel="noopener">JustWatch</a>, oceny z&nbsp;IMDb, rankingi TOP 10: informacje o&nbsp;dostępności dostarcza <a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>, stan na {STAN}. Strona nie jest powiązana z&nbsp;żadną z&nbsp;platform. Błędy i&nbsp;uwagi: <a href="mailto:mb@daybyday.today">mb@daybyday.today</a>.<br>
   <button type="button" class="linkbtn" id="consentSettings">Zmień ustawienia statystyk</button>
   <p class="footer-copy">&copy; gdzieobejrze.pl</p>
 </footer>
@@ -244,7 +244,7 @@ def add(path, *a, **k):
 def names(rows, n=3):
     return ", ".join(r["t"] for r in rows[:n])
 
-HOME = ("GdzieObejrzę", "/")
+HOME = ("Gdzie Obejrzę", "/")
 all_links_cache = {}
 
 def plat_rows(p, typ=None):
