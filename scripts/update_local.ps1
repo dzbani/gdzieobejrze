@@ -59,7 +59,18 @@ try {
         $title = "aktualizacja bez zmian"
     } else {
         $date = Get-Date -Format "yyyy-MM-dd"
-        Invoke-Step "commit" { git add -A -- $paths; git commit --quiet -m "Automatyczna aktualizacja bazy ($date)" }
+        # git bywa chwilowo odmawiający zapisu obiektów („Permission denied”) — dodajemy po jednej ścieżce, z ponowieniami
+        Invoke-Step "commit" {
+            foreach ($p in $paths) {
+                $added = $false
+                for ($try = 0; $try -lt 6 -and -not $added; $try++) {
+                    git add -A -- $p 2>$null
+                    if ($LASTEXITCODE -eq 0) { $added = $true } else { Start-Sleep -Seconds 3 }
+                }
+                if (-not $added) { throw "git add nie powiodło się dla $p" }
+            }
+            git commit --quiet -m "Automatyczna aktualizacja bazy ($date)"
+        }
         Invoke-Step "push" { git push --quiet origin main }
         Write-Log "Wysłano aktualizację bazy na GitHuba."
         $title = "baza zaktualizowana"
