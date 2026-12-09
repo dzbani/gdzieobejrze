@@ -46,12 +46,19 @@ try {
     $newTitles = [regex]::Match($o, '^nowe: \d+ \[(.*)\]\s*$', "Multiline").Groups[1].Value
 
     git diff --quiet -- index.html sitemap.xml
-    if ($LASTEXITCODE -eq 0) {
+    $dbChanged = ($LASTEXITCODE -ne 0)
+    if ($dbChanged) {
+        Invoke-Step "strony katalogu (SEO)" { python scripts/gen_pages.py }
+    }
+    $genDirs = @()
+    if (Test-Path scripts/generated_dirs.json) { $genDirs = @(Get-Content scripts/generated_dirs.json -Raw | ConvertFrom-Json) }
+    $paths = @("index.html", "sitemap.xml", "scripts/generated_dirs.json") + $genDirs
+    if (-not $dbChanged) {
         Write-Log "Brak zmian w bazie — nic do wysłania."
         $title = "aktualizacja bez zmian"
     } else {
         $date = Get-Date -Format "yyyy-MM-dd"
-        Invoke-Step "commit" { git add index.html sitemap.xml; git commit --quiet -m "Automatyczna aktualizacja bazy ($date)" }
+        Invoke-Step "commit" { git add -A -- $paths; git commit --quiet -m "Automatyczna aktualizacja bazy ($date)" }
         Invoke-Step "push" { git push --quiet origin main }
         Write-Log "Wysłano aktualizację bazy na GitHuba."
         $title = "baza zaktualizowana"
@@ -68,5 +75,6 @@ catch {
     Write-Log ("Powiadomienie: " + (Send-UpdateNotice "BŁĄD aktualizacji bazy" $msgErr))
     # przywróć index.html, jeśli scalenie zostało przerwane w połowie
     git -C $repo checkout -- index.html sitemap.xml 2>$null
+    foreach ($d in $genDirs) { git -C $repo checkout -- $d 2>$null; git -C $repo clean -fdq -- $d 2>$null }
     exit 1
 }
