@@ -1,0 +1,30 @@
+{
+  "_opis": "Ręczny TOP 10 platform (przepisany z aplikacji). Klucze: n=Netflix, p=Prime Video, h=HBO Max, c=Canal+, s=SkyShowtime. Listy tytułów po kolei od 1. miejsca. Dane starsze niż 8 dni są ignorowane (wraca ranking JustWatch).",
+  "n": {
+    "data": "2026-12-09",
+    "film": [
+      "Miłość na święta",
+      "Grinch",
+      "Until Dawn",
+      "Tajemnice",
+      "W te święta mam cię na oku",
+      "Siostra Kopciuszka",
+      "Quasimodo, duch Paryża",
+      "Konwój",
+      "Tylko na święta",
+      "O Yeti!"
+    ],
+    "serial": [
+      "Trinity",
+      "Duma i uprzedzenie",
+      "Znieczulenie",
+      "Diagnoza",
+      "Grudzień przynosił wiatr",
+      "Prawo bestii",
+      "Klub polujących żon",
+      "World War II: Behind Enemy Lines",
+      "Porwanie Toos Van der Valk",
+      "Ciało"
+    ]
+  }
+}

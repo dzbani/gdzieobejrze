@@ -65,6 +65,8 @@ e = html.escape
 src = open(INDEX, encoding="utf-8").read()
 m = re.search(r'<script type="application/json" id="data">(.*?)</script>', src, re.S)
 DB = json.loads(m.group(1).replace("<\\/", "</"))
+mt = re.search(r'<script type="application/json" id="topsrc">(.*?)</script>', src, re.S)
+TOPSRC = json.loads(mt.group(1)) if mt else {}
 LATEST_A = max((r["a"] for r in DB if r.get("a")), default=TODAY)
 
 def fw_url(r):
@@ -79,6 +81,13 @@ def plat_url(r, p):
     if not v:
         return None
     return v if v.startswith("http") else PREFIX[k] + v
+
+def pop_note(p, typ):
+    d = (TOPSRC.get(LETTER[p]) or {}).get(typ)
+    if d:
+        dd = datetime.date.fromisoformat(d)
+        return f"ranking {p} w Polsce (z aplikacji) · stan na {dd.day} {MONTHS_GEN[dd.month - 1]}"
+    return f"popularność w Polsce wg JustWatch · {STAN}"
 
 def rated(rows, min_votes=MIN_VOTES):
     return [r for r in rows if r.get("r") and r.get("v", 0) >= min_votes]
@@ -265,8 +274,8 @@ for p, ps, L in PLATS:
     bf, bs = by_rating(rated(films))[:50], by_rating(rated(series))[:50]
 
     # --- centrum platformy
-    body = (section(f"TOP 10 filmów na {p} teraz", f"ranking popularności JustWatch · {STAN}", pf, sid="top-filmy")
-            + section(f"TOP 10 seriali na {p} teraz", f"ranking popularności JustWatch · {STAN}", psr, sid="top-seriale")
+    body = (section(f"TOP 10 filmów na {p} teraz w Polsce", pop_note(p, "film"), pf, sid="top-filmy")
+            + section(f"TOP 10 seriali na {p} teraz w Polsce", pop_note(p, "serial"), psr, sid="top-seriale")
             + section(f"Nowo dodane na {p}", "ostatnie 2 tygodnie", nw, numbered=False, sid="nowosci")
             + f'<section class="sec"><div class="sec-head"><h2>Więcej z {e(p)}</h2></div>'
               + chips([(f"/{ps}/filmy/", f"Filmy na {p}"), (f"/{ps}/seriale/", f"Seriale na {p}")]) + genre_chips + '</section>')
@@ -283,7 +292,7 @@ for p, ps, L in PLATS:
     for typ, rows, best, pop, kind_pl, kind_one in (("film", films, bf, pf, "Filmy", "film"), ("serial", series, bs, psr, "Seriale", "serial")):
         sub = "filmy" if typ == "film" else "seriale"
         if not rows: continue
-        body = (section(f"TOP 10 {sub} na {p} teraz", f"ranking popularności JustWatch · {STAN}", pop, sid="top")
+        body = (section(f"TOP 10 {sub} na {p} teraz w Polsce", pop_note(p, typ), pop, sid="top")
                 + section(f"Najlepiej oceniane {sub} na {p}", f"ranking IMDb · min. {nf(MIN_VOTES)} głosów", best, sid="najlepsze")
                 + section(f"Nowo dodane {sub} na {p}", "ostatnie 2 tygodnie", newest(rows), numbered=False, sid="nowosci")
                 + f'<section class="sec"><div class="sec-head"><h2>Zobacz też</h2></div>'

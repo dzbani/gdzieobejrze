@@ -187,6 +187,41 @@ for r in new_db:
             if g not in ng: ng.append(g)
         r["g"] = ng; gfixed += 1
 
+# ręczny TOP 10 platform (top_reczny.json) nadpisuje JustWatch, gdy jest świeży (<= 8 dni)
+TOPSRC = {}
+mp = os.path.join(ROOT, "top_reczny.json")
+if os.path.exists(mp):
+    man = json.load(open(mp, encoding="utf-8"))
+    for L, spec in man.items():
+        if L.startswith("_") or not isinstance(spec, dict): continue
+        try:
+            age = (TODAY_D - datetime.date.fromisoformat(spec["data"])).days
+        except Exception:
+            continue
+        for typ in ("film", "serial"):
+            titles = spec.get(typ) or []
+            if not titles or age > 8: continue
+            names = {"n": "Netflix", "p": "Prime Video", "h": "HBO Max", "c": "Canal+", "s": "SkyShowtime"}
+            pn = names[L]
+            pool = [r for r in new_db if r["typ"] == typ and pn in r["p"]]
+            found = {}
+            for rank, t in enumerate(titles, 1):
+                tl = t.lower()
+                hit = [r for r in pool if r["t"].lower() == tl or (r.get("ot") or "").lower() == tl]
+                if len(hit) > 1: hit.sort(key=lambda r: -r["y"])
+                if hit: found[rank] = hit[0]
+                else: print("UWAGA ręczny TOP: brak w bazie:", pn, typ, rank, t)
+            if len(found) < max(3, len(titles) - 3):
+                print("UWAGA ręczny TOP pominięty (za mało dopasowań):", pn, typ); continue
+            for r in pool:
+                if "kp" in r and L in r["kp"]:
+                    del r["kp"][L]
+                    if not r["kp"]: del r["kp"]
+            for rank, r in found.items():
+                r.setdefault("kp", {})[L] = rank
+            TOPSRC.setdefault(L, {})[typ] = spec["data"]
+            print("ręczny TOP", pn, typ, "dopasowano", len(found), "z", len(titles))
+
 print("było:", len(db), "-> jest:", len(new_db))
 print("nowe:", len(added), [(r["t"], r["y"], r["p"]) for r in added])
 print("usunięte:", len(removed), [(r["t"], r.get("y"), r["p"]) for r in removed])
@@ -215,6 +250,7 @@ if problems:
 
 blob = json.dumps(new_db, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 html = html.replace(m.group(0), '<script type="application/json" id="data">' + blob + "</script>", 1)
+html = re.sub(r'(<script type="application/json" id="topsrc">).*?(</script>)', lambda mm: mm.group(1) + json.dumps(TOPSRC, ensure_ascii=False, separators=(",", ":")) + mm.group(2), html, count=1, flags=re.S)
 stan = f"Stan bazy: {TODAY_D.day} {MONTHS[TODAY_D.month - 1]} {TODAY_D.year}"
 html, nk = re.subn(r"Stan bazy: \d{1,2} \S+ \d{4}", stan, html)
 print(stan, "(podmieniono:", nk, ")")
