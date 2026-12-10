@@ -927,8 +927,7 @@ const countrySelEl = document.getElementById("countrySel");
 (function initCountrySelect(){
   const counts = new Map();
   DATA.forEach(r=>{
-    const key = r.c || "Nieznany";
-    counts.set(key, (counts.get(key)||0)+1);
+    (r.c ? r.c.split(" / ") : ["Nieznany"]).forEach(key=>counts.set(key, (counts.get(key)||0)+1));
   });
   const known = [...counts.keys()].filter(k=>k!=="Nieznany").sort((a,b)=>counts.get(b)-counts.get(a));
   known.forEach(k=>{
@@ -1042,8 +1041,8 @@ function matches(row){
   if(state.typ !== "all" && row.typ !== state.typ) return false;
   if(state.genre !== "all" && !(row.g && row.g.includes(state.genre))) return false;
   if(state.country !== "all"){
-    const rc = row.c || "Nieznany";
-    if(rc !== state.country) return false;
+    const rc = row.c ? row.c.split(" / ") : ["Nieznany"];
+    if(!rc.includes(state.country)) return false;
   }
   return true;
 }
@@ -1161,11 +1160,26 @@ function render(){
   page = 0;
   showPage();
   document.getElementById("empty").style.display = filtered.length ? "none":"block";
+  if(!filtered.length) renderEmpty();
   document.getElementById("countLine").textContent = `Pokazano ${filtered.length} z ${DATA.length} tytułów`;
   clearBtn.hidden = !hasActiveFilters();
   document.getElementById("home").hidden = hasActiveFilters();
   document.getElementById("backHome").hidden = !hasActiveFilters();
   renderPlatTop();
+}
+
+function renderEmpty(){
+  const box = document.getElementById("empty");
+  const phrase = document.getElementById("search").value.trim();
+  const others = state.plats.size || state.dec !== "all" || state.ratedOnly || state.typ !== "all" || state.country !== "all" || state.genre !== "all";
+  if(!phrase){ box.textContent = "Brak wyników dla tych filtrów."; return; }
+  if(others){ box.textContent = `Brak „${phrase}” przy włączonych filtrach. Wyczyść filtry, żeby przeszukać całą bazę.`; return; }
+  const link = document.createElement("a");
+  link.href = "https://www.filmweb.pl/search?query=" + encodeURIComponent(phrase);
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "Sprawdź ten tytuł w Filmwebie";
+  box.replaceChildren(`Nie znaleźliśmy „${phrase}” w abonamencie na Netflix, Prime Video, HBO Max, Canal+ ani SkyShowtime. Spróbuj tytułu oryginalnego. `, link);
 }
 
 const clearBtn = document.getElementById("clearFilters");
@@ -1230,7 +1244,9 @@ const nf = new Intl.NumberFormat("pl-PL");
   const fromIso = from.toISOString().slice(0,10);
   const items = dated.filter(r=>r.a > fromIso).sort((a,b)=> a.a < b.a ? 1 : a.a > b.a ? -1 : (b.r||0)-(a.r||0));
   const fmt = d => { const [y,m,dd] = d.split("-"); return `${+dd}.${m}`; };
-  document.getElementById("newsNote").textContent = `${items.length} ${items.length===1?"tytuł":"tytułów"} dodanych w ostatnim tygodniu`;
+  const n = items.length, few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
+  const what = n === 1 ? "tytuł dodany" : few ? "tytuły dodane" : "tytułów dodanych";
+  document.getElementById("newsNote").textContent = `${n} ${what} w ostatnim tygodniu`;
   document.getElementById("newsRow").innerHTML = items.map(r=>`<div class="news-card">
       <a href="${urlFor(r)}" target="_blank" rel="noopener">${r.t}</a>
       <span class="nc-meta">${r.typ==="serial"?"serial":"film"} · ${r.y}${r.r?` · IMDb ${r.r.toFixed(1)}`:""} · dodano ${fmt(r.a)}</span>
