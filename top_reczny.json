@@ -62,16 +62,17 @@
     "film": [
       "The Man with the Bag",
       "Clashing Through the Snow",
-      "It's Christmas, Carol!",
-      "I Believe in Santa 2",
       "Hokum",
+      "It's Christmas, Carol!",
+      "Red One",
       "Superdeep",
-      "The Mongoose",
-      "Perfect Liars",
-      "Force of Nature: The Dry 2",
-      "Red One"
+      "Kissing Is the Easy Part",
+      "I Believe in Santa 2",
+      "Harry Potter and the Half-Blood Prince",
+      "Harry Potter and the Order of the Phoenix"
     ],
     "serial": [
+      "Maxton Hall - The World Between Us",
       "Blade Runner 2099",
       "The Lord of the Rings: The Rings of Power",
       "SOR",
@@ -80,12 +81,11 @@
       "Off Campus",
       "Friz i Wersow. W drodze",
       "The Terminal List",
-      "The Chosen",
-      "Reacher"
+      "Nine to Six"
     ],
-    "data_film": "2026-12-08",
+    "data_film": "2026-12-11",
     "zrodlo_film": "flixpatrol",
-    "data_serial": "2026-12-08",
+    "data_serial": "2026-12-11",
     "zrodlo_serial": "flixpatrol"
   },
   "s": {
