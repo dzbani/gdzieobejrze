@@ -13,6 +13,9 @@ $env:PYTHONIOENCODING = "utf-8"
 $OutputEncoding = [Text.Encoding]::UTF8
 . (Join-Path $PSScriptRoot "notify.ps1")
 $script:lastOut = ""
+# dopiero po sprawdzeniu, że repozytorium jest czyste, wolno przy błędzie cofać pliki
+$mayRestore = $false
+$genDirs = @()
 
 function Write-Log([string]$msg) {
     $line = "{0}  {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $msg
@@ -35,6 +38,7 @@ try {
     # Nie ruszaj repozytorium, jeśli są w nim niezapisane zmiany (np. praca w toku).
     $dirty = git status --porcelain --untracked-files=no
     if ($dirty) { throw "w repozytorium są niezapisane zmiany — pomijam aktualizację:`n$dirty" }
+    $mayRestore = $true
 
     Invoke-Step "git pull" { git pull --rebase --quiet origin main }
     Invoke-Step "pobranie katalogu z JustWatch" { node scripts/fetch_catalog.mjs }
@@ -51,7 +55,6 @@ try {
     if ($dbChanged) {
         Invoke-Step "strony katalogu (SEO)" { python scripts/gen_pages.py }
     }
-    $genDirs = @()
     if (Test-Path scripts/generated_dirs.json) { $genDirs = @(Get-Content scripts/generated_dirs.json -Raw | ConvertFrom-Json) }
     $paths = @("index.html", "sitemap.xml", "scripts/generated_dirs.json") + $genDirs
     if (-not $dbChanged) {
@@ -98,8 +101,13 @@ catch {
     Write-Log "BŁĄD: $($_.Exception.Message)"
     $msgErr = "$(Get-Date -Format 'd.MM HH:mm') — $($_.Exception.Message)`nSzczegóły: .cache\update.log w repozytorium."
     Write-Log ("Powiadomienie: " + (Send-UpdateNotice "BŁĄD aktualizacji bazy" $msgErr))
-    # przywróć index.html, jeśli scalenie zostało przerwane w połowie
-    git -C $repo checkout -- index.html sitemap.xml 2>$null
-    foreach ($d in $genDirs) { git -C $repo checkout -- $d 2>$null; git -C $repo clean -fdq -- $d 2>$null }
+    # przywróć pliki, jeśli aktualizacja została przerwana w połowie — nigdy przy cudzych, niezapisanych zmianach
+    if ($mayRestore) {
+        git -C $repo checkout -- index.html sitemap.xml scripts/generated_dirs.json 2>$null
+        # lista katalogów czytana tu na nowo: błąd mógł wystąpić przed jej wczytaniem
+        $listFile = Join-Path $repo "scripts\generated_dirs.json"
+        if (Test-Path $listFile) { $genDirs = @(Get-Content $listFile -Raw | ConvertFrom-Json) }
+        foreach ($d in $genDirs) { git -C $repo checkout -- $d 2>$null; git -C $repo clean -fdq -- $d 2>$null }
+    }
     exit 1
 }
