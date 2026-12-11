@@ -1,5 +1,5 @@
 // Pobiera z JustWatch (Polska) wszystkie filmy i seriale dostępne w abonamencie
-// na Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime oraz TOP 10 popularności.
+// na Netflix, Prime Video, Disney+, HBO Max, Canal+ i SkyShowtime oraz TOP 10 popularności.
 // Wynik: <DATA_DIR>/catalog.json, toplist.json (TOP 10 ogółem) i toplist_pkg.json (TOP każdej platformy)
 // DATA_DIR = zmienna środowiskowa albo folder .cache w repozytorium.
 import fs from "node:fs";
@@ -11,7 +11,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, ".cache");
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const API = "https://apis.justwatch.com/graphql";
-const PKGS = { nfx: "Netflix", prv: "Prime Video", mxx: "HBO Max", cpr: "Canal+", sst: "SkyShowtime" };
+const PKGS = { nfx: "Netflix", prv: "Prime Video", dnp: "Disney+", mxx: "HBO Max", cpr: "Canal+", sst: "SkyShowtime" };
 const YEAR_MAX = new Date().getFullYear();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // błędy jako adnotacje GitHub Actions (widoczne publicznie, bez logowania)
@@ -103,7 +103,7 @@ for (const pkg of Object.keys(PKGS)) {
 fs.writeFileSync(path.join(DATA_DIR, "catalog.json"), JSON.stringify(Object.values(out)));
 console.log("zapisano", Object.keys(out).length, "tytułów; niezgodności:", mismatches);
 
-// TOP 10 popularności w Polsce — filmy i seriale z 5 platform
+// TOP 10 popularności w Polsce — filmy i seriale z 6 platform
 const QT = `query Q($country: Country!, $language: Language!, $filter: TitleFilter) {
   popularTitles(country: $country, first: 10, filter: $filter, sortBy: POPULAR) {
     edges { node { id content(country: $country, language: $language) { title } } }

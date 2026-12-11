@@ -5,20 +5,20 @@
 :root{
   --bg:#f4f1ec;--bg-soft:#e9e3d8;--panel:#fff;--ink:#211a16;--ink-dim:#6b6058;--line:#ddd4c6;
   --accent:#c7431f;--accent-ink:#fff6ee;--gold:#b8862c;
-  --tag-nfx:#7a1f2b;--tag-amz:#145a6b;--tag-hbo:#4b2b6e;--tag-cnp:#1a1a1a;--tag-sst:#2c2f6e;--tag-ink:#fbf7ef;
+  --tag-nfx:#7a1f2b;--tag-amz:#145a6b;--tag-hbo:#4b2b6e;--tag-dsn:#0f5a47;--tag-cnp:#1a1a1a;--tag-sst:#2c2f6e;--tag-ink:#fbf7ef;
   --shadow:0 10px 30px -12px rgba(33,26,22,.25);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#16130f;--bg-soft:#1e1a14;--panel:#211c16;--ink:#f2ead9;--ink-dim:#b3a794;--line:#392f24;
     --accent:#e2662e;--accent-ink:#1a0f08;--gold:#e0ac4b;
-    --tag-nfx:#b0303e;--tag-amz:#1c7a8f;--tag-hbo:#6f4fb0;--tag-cnp:#4d4d4d;--tag-sst:#4b52c9;
+    --tag-nfx:#b0303e;--tag-amz:#1c7a8f;--tag-hbo:#6f4fb0;--tag-dsn:#1b7a62;--tag-cnp:#4d4d4d;--tag-sst:#4b52c9;
   }
 }
 :root[data-theme="dark"]{
   --bg:#16130f;--bg-soft:#1e1a14;--panel:#211c16;--ink:#f2ead9;--ink-dim:#b3a794;--line:#392f24;
   --accent:#e2662e;--accent-ink:#1a0f08;--gold:#e0ac4b;
-  --tag-nfx:#b0303e;--tag-amz:#1c7a8f;--tag-hbo:#6f4fb0;--tag-cnp:#4d4d4d;--tag-sst:#4b52c9;
+  --tag-nfx:#b0303e;--tag-amz:#1c7a8f;--tag-hbo:#6f4fb0;--tag-dsn:#1b7a62;--tag-cnp:#4d4d4d;--tag-sst:#4b52c9;
 }
 *{box-sizing:border-box}
 html{font-size:112%}
@@ -60,6 +60,7 @@ h1{font-family:"Oswald",sans-serif;font-weight:600;font-size:1.9rem;line-height:
 a.tag:hover{filter:brightness(1.15)}
 .tag[data-p="Netflix"]{background:var(--tag-nfx)}
 .tag[data-p="Prime Video"]{background:var(--tag-amz)}
+.tag[data-p="Disney+"]{background:var(--tag-dsn)}
 .tag[data-p="HBO Max"]{background:var(--tag-hbo)}
 .tag[data-p="Canal+"]{background:var(--tag-cnp)}
 .tag[data-p="SkyShowtime"]{background:var(--tag-sst)}

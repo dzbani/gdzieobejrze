@@ -20,15 +20,15 @@ from rank_match import norm, loose, match_title, load_aliases, ROOT, ALIAS_PATH
 INDEX = os.path.join(ROOT, "index.html")
 MANUAL = os.path.join(ROOT, "top_reczny.json")
 EXTRA = os.path.join(ROOT, "top_dodatkowe.json")
-PN = {"n": "Netflix", "p": "Prime Video", "h": "HBO Max", "c": "Canal+", "s": "SkyShowtime"}
-JW = {"n": "nfx", "p": "prv", "h": "mxx", "c": "cpr", "s": "sst"}
+PN = {"n": "Netflix", "p": "Prime Video", "d": "Disney+", "h": "HBO Max", "c": "Canal+", "s": "SkyShowtime"}
+JW = {"n": "nfx", "p": "prv", "d": "dnp", "h": "mxx", "c": "cpr", "s": "sst"}
 JW_ALL = set(JW.values())
 
 # nazwy usług w tekście -> litera platformy (None = usługa, której nie śledzimy)
 SERVICES = {
     "netflix": "n", "hbo max": "h", "max": "h", "prime video": "p", "amazon prime video": "p", "amazon prime": "p",
     "skyshowtime": "s", "sky showtime": "s", "canal+": "c", "canal plus": "c", "canal+ online": "c",
-    "disney+": None, "disney plus": None, "apple tv+": None, "apple tv": None, "rakuten tv": None, "player": None,
+    "disney+": "d", "disney plus": "d", "disney": "d", "apple tv+": None, "apple tv": None, "rakuten tv": None, "player": None,
     "tvp vod": None, "cda premium": None, "viaplay": None, "paramount+": None, "hulu": None, "polsat box go": None,
     "polsat box": None, "ipla": None, "megogo": None, "filmbox": None, "mubi": None, "amazon": None,
 }

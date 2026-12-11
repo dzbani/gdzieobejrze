@@ -13,7 +13,7 @@ YEAR_MAX = TODAY_D.year
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.environ.get("DATA_DIR") or os.path.join(ROOT, ".cache")
 INDEX = os.path.join(ROOT, "index.html")
-PK = {"nfx": "Netflix", "prv": "Prime Video", "mxx": "HBO Max", "cpr": "Canal+", "sst": "SkyShowtime"}
+PK = {"nfx": "Netflix", "prv": "Prime Video", "dnp": "Disney+", "mxx": "HBO Max", "cpr": "Canal+", "sst": "SkyShowtime"}
 MONTHS = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca",
           "sierpnia", "września", "października", "listopada", "grudnia"]
 
@@ -87,6 +87,7 @@ def find(n):
 LPRE = {
     "nfx": ("n", "https://www.netflix.com/title/"),
     "prv": ("p", "https://app.primevideo.com/detail?gti=amzn1.dv.gti."),
+    "dnp": ("d", "https://www.disneyplus.com/browse/entity-"),
     "mxx": ("h", "https://play.hbomax.com/"),
     "cpr": ("c", "https://www.canalplus.com/pl/"),
     "sst": ("s", "https://www.skyshowtime.com/pl/stream/"),
@@ -220,7 +221,7 @@ if os.path.exists(mp):
                 continue
             titles = spec.get(typ) or []
             if not titles or age > 8: continue
-            names = {"n": "Netflix", "p": "Prime Video", "h": "HBO Max", "c": "Canal+", "s": "SkyShowtime"}
+            names = {"n": "Netflix", "p": "Prime Video", "d": "Disney+", "h": "HBO Max", "c": "Canal+", "s": "SkyShowtime"}
             pn = names[L]
             pool = [r for r in new_db if r["typ"] == typ and pn in r["p"]]
             found = {}
@@ -248,8 +249,8 @@ if os.path.exists(ap):
         api_age = (TODAY_D - datetime.date.fromisoformat(api["date"])).days
     except Exception:
         api_age = 99
-    names = {"n": "Netflix", "p": "Prime Video", "h": "HBO Max", "c": "Canal+", "s": "SkyShowtime"}
-    for L in "nphc":
+    names = {"n": "Netflix", "p": "Prime Video", "d": "Disney+", "h": "HBO Max", "c": "Canal+", "s": "SkyShowtime"}
+    for L in "npdhc":
         for typ in ("film", "serial"):
             items = (api.get(L) or {}).get(typ) or []
             if len(items) < 5 or api_age > 2: continue
@@ -287,7 +288,7 @@ for x in plat[:20]: print("   ", x)
 print("zmiany ocen:", rat)
 print("ujednolicone gatunki:", gfixed)
 print("TOP 10:", sorted(((r["typ"], r["k"], r["t"]) for r in new_db if "k" in r)))
-for L in "nphcs":
+for L in "npdhcs":
     print("TOP", L, sorted(((r["typ"], r["kp"][L], r["t"]) for r in new_db if L in r.get("kp", {}))))
 
 # bezpieczniki: nie publikuj, gdy pobranie wyraźnie się nie udało

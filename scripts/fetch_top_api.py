@@ -2,9 +2,9 @@
 
 Klucz: zmienna środowiskowa STREAMING_AVAILABILITY_KEY (na Windows także z rejestru użytkownika).
 Wynik: <DATA_DIR>/top_api.json — {"date": "RRRR-MM-DD", "n": {"film": [{"imdb","t","ot","y"}...], "serial": [...]}, ...}
-Litery platform: n=Netflix, p=Prime Video, h=HBO Max, c=Canal+ (SkyShowtime nie ma rankingu w API).
+Litery platform: n=Netflix, p=Prime Video, d=Disney+, h=HBO Max, c=Canal+ (SkyShowtime nie ma rankingu w API).
 Nigdy nie kończy się błędem (żeby nie zatrzymać aktualizacji bazy): przy problemie wypisuje UWAGA i zostawia stary plik.
-Zużycie: 8 zapytań na uruchomienie (limit planu darmowego: 1000/miesiąc, czyli do ~4 uruchomień dziennie).
+Zużycie: 10 zapytań na uruchomienie (limit planu darmowego: 1000/miesiąc, czyli 3 uruchomienia dziennie = ok. 930).
 """
 import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
 
@@ -16,7 +16,7 @@ except Exception:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.environ.get("DATA_DIR") or os.path.join(ROOT, ".cache")
 OUT = os.path.join(DATA_DIR, "top_api.json")
-SERVICES = {"n": "netflix", "p": "prime", "h": "hbo", "c": "canalplus"}
+SERVICES = {"n": "netflix", "p": "prime", "d": "disney", "h": "hbo", "c": "canalplus"}
 TYPES = {"film": "movie", "serial": "series"}
 
 
@@ -59,8 +59,8 @@ def main():
                             "y": s.get("releaseYear") or s.get("firstAirYear")} for s in items[:10]]
             ok += 1
             print("top_api: %s %s — %d pozycji" % (svc, st, len(items)))
-    if ok < 4:
-        print("UWAGA top_api: pobrano tylko %d z 8 list — zostawiam poprzedni plik." % ok)
+    if ok < 5:
+        print("UWAGA top_api: pobrano tylko %d z 10 list — zostawiam poprzedni plik." % ok)
         return
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=False)

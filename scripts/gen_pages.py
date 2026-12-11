@@ -24,6 +24,7 @@ YEAR = TODAY_D.year
 PLATS = [
     ("Netflix", "netflix", "n"),
     ("Prime Video", "prime-video", "p"),
+    ("Disney+", "disney-plus", "d"),
     ("HBO Max", "hbo-max", "h"),
     ("Canal+", "canal-plus", "c"),
     ("SkyShowtime", "skyshowtime", "s"),
@@ -31,6 +32,7 @@ PLATS = [
 PREFIX = {
     "n": "https://www.netflix.com/title/",
     "p": "https://app.primevideo.com/detail?gti=amzn1.dv.gti.",
+    "d": "https://www.disneyplus.com/browse/entity-",
     "h": "https://play.hbomax.com/",
     "c": "https://www.canalplus.com/pl/",
     "s": "https://www.skyshowtime.com/pl/stream/",
@@ -224,7 +226,7 @@ def page(path, title, desc, h1, intro_html, body_html, crumbs, itemlist=None):
   <p class="cta"><a class="btn" href="/">Przeszukaj całą bazę ({nf(len(DB))} tytułów) →</a></p>
 </main>
 <footer>
-  <strong>Gdzie Obejrzę</strong> &mdash; niezależny, bezpłatny katalog filmów i seriali dostępnych w&nbsp;abonamencie na Netflix, Prime Video, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. Dane z&nbsp;<a href="https://www.justwatch.com/pl" target="_blank" rel="noopener">JustWatch</a>, oceny z&nbsp;IMDb, rankingi TOP 10: informacje o&nbsp;dostępności dostarcza <a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>, stan na {STAN}. Strona nie jest powiązana z&nbsp;żadną z&nbsp;platform. Błędy i&nbsp;uwagi: <a href="mailto:mb@daybyday.today">mb@daybyday.today</a>.<br>
+  <strong>Gdzie Obejrzę</strong> &mdash; niezależny, bezpłatny katalog filmów i seriali dostępnych w&nbsp;abonamencie na Netflix, Prime Video, Disney+, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. Dane z&nbsp;<a href="https://www.justwatch.com/pl" target="_blank" rel="noopener">JustWatch</a>, oceny z&nbsp;IMDb, rankingi TOP 10: informacje o&nbsp;dostępności dostarcza <a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>, stan na {STAN}. Strona nie jest powiązana z&nbsp;żadną z&nbsp;platform. Błędy i&nbsp;uwagi: <a href="mailto:mb@daybyday.today">mb@daybyday.today</a>.<br>
   <button type="button" class="linkbtn" id="consentSettings">Zmień ustawienia statystyk</button>
   <p class="footer-copy">&copy; gdzieobejrze.pl</p>
 </footer>
@@ -332,10 +334,10 @@ for typ, sub, kind_pl, path in (("film", "filmów", "filmy", "/najlepsze-filmy/"
     plat_chips = chips([(f"/{ps}/{'filmy' if typ == 'film' else 'seriale'}/", f"{kind_pl.capitalize()} na {p}") for p, ps, L in PLATS])
     body = (section(f"Ranking najlepszych {sub} w abonamencie", f"IMDb · min. 20 tys. głosów · stan na {STAN}", top, sid="ranking")
             + f'<section class="sec"><div class="sec-head"><h2>Według platform</h2></div>{plat_chips}</section>')
-    intro = (f'Najlepiej oceniane {kind_pl} z&nbsp;oceną IMDb, które można obejrzeć w&nbsp;Polsce w&nbsp;abonamencie na Netflix, Prime Video, HBO Max, Canal+ i&nbsp;SkyShowtime. '
+    intro = (f'Najlepiej oceniane {kind_pl} z&nbsp;oceną IMDb, które można obejrzeć w&nbsp;Polsce w&nbsp;abonamencie na Netflix, Prime Video, Disney+, HBO Max, Canal+ i&nbsp;SkyShowtime. '
              f'Do rankingu wchodzą tytuły z&nbsp;co najmniej 20&nbsp;tys. głosów, żeby ocena była wiarygodna. Na czele: {e(names(top))}.')
     add(path, f"Najlepsze {kind_pl} w abonamencie: ranking IMDb ({YEAR})",
-        f"Ranking najlepszych {sub} dostępnych w Polsce na Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime. Top 100 wg ocen IMDb, stan na {STAN}.",
+        f"Ranking najlepszych {sub} dostępnych w Polsce na Netflix, Prime Video, Disney+, HBO Max, Canal+ i SkyShowtime. Top 100 wg ocen IMDb, stan na {STAN}.",
         f"Najlepsze {kind_pl} w abonamencie: ranking IMDb", intro, body,
         [HOME, (f"Najlepsze {kind_pl}", path)], itemlist=top)
 
@@ -349,10 +351,10 @@ if len(fresh) >= 5:
         dd = datetime.date.fromisoformat(d)
         body += section(f"Dodane {dd.day} {MONTHS_GEN[dd.month - 1]}", f"{len(groups[d])} {plural(len(groups[d]), 'tytuł', 'tytuły', 'tytułów')}", groups[d], numbered=False)
     body += '<section class="sec"><div class="sec-head"><h2>Nowości według platform</h2></div>' + chips([(f"/{ps}/", f"{p}") for p, ps, L in PLATS]) + '</section>'
-    intro = (f'Filmy i&nbsp;seriale, które w&nbsp;ostatnich tygodniach pojawiły się w&nbsp;abonamencie na Netflix, Prime Video, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. '
+    intro = (f'Filmy i&nbsp;seriale, które w&nbsp;ostatnich tygodniach pojawiły się w&nbsp;abonamencie na Netflix, Prime Video, Disney+, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. '
              f'W&nbsp;ciągu 3&nbsp;tygodni dodano <strong>{len(fresh)}</strong> {plural(len(fresh), "tytuł", "tytuły", "tytułów")}. Stan na {STAN}.')
     add("/nowosci/", "Nowości na Netflix, HBO Max i Prime Video – ostatnie tygodnie",
-        f"Co nowego w abonamencie? {len(fresh)} filmów i seriali dodanych w ostatnich 3 tygodniach na Netflix, Prime Video, HBO Max, Canal+ i SkyShowtime. Stan na {STAN}.",
+        f"Co nowego w abonamencie? {len(fresh)} filmów i seriali dodanych w ostatnich 3 tygodniach na Netflix, Prime Video, Disney+, HBO Max, Canal+ i SkyShowtime. Stan na {STAN}.",
         "Nowości w abonamencie: co dodano w ostatnich tygodniach", intro, body, [HOME, ("Nowości", "/nowosci/")], itemlist=fresh)
 
 # ---------- zapis ----------
