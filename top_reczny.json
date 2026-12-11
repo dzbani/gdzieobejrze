@@ -92,30 +92,30 @@
     "film": [
       "Scary Movie",
       "Michael",
-      "Passenger",
       "Significant Other",
+      "Passenger",
+      "Session 9",
       "King Ivory",
-      "In Cold Light",
       "Night Patrol",
+      "In Cold Light",
       "The Super Mario Galaxy Movie",
-      "Hallow Road",
-      "In Merry Measure"
+      "Despicable Me"
     ],
     "serial": [
       "Genialna M.",
-      "The F Ward",
       "Tulsa King",
-      "Dexter: Resurrection",
+      "The F Ward",
+      "Miami Vice",
       "Sweetpea",
-      "Marshals",
+      "Dexter: Resurrection",
       "MobLand",
+      "Marshals",
       "The Irrational",
-      "Transplant",
-      "Star Trek: Short Treks"
+      "Transplant"
     ],
-    "data_film": "2026-12-08",
+    "data_film": "2026-12-11",
     "zrodlo_film": "flixpatrol",
-    "data_serial": "2026-12-08",
+    "data_serial": "2026-12-11",
     "zrodlo_serial": "flixpatrol"
   },
   "c": {
