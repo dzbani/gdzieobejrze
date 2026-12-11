@@ -241,7 +241,7 @@ if os.path.exists(mp):
             TOPSRC.setdefault(L, {})[typ] = {"d": dstr, "z": zrodlo}
             print("ręczny TOP", pn, typ, "dopasowano", len(found), "z", len(titles))
 
-# oficjalny TOP 10 platform z API (scripts/fetch_top_api.py) ma pierwszeństwo przed ręcznym, gdy świeży (<= 2 dni)
+# oficjalny TOP 10 platform z API (scripts/fetch_top_api.py): gdy świeży (<= 2 dni) i nowszy niż ręczny, ma pierwszeństwo
 ap = os.path.join(DATA_DIR, "top_api.json")
 if os.path.exists(ap):
     api = json.load(open(ap, encoding="utf-8"))
@@ -254,6 +254,9 @@ if os.path.exists(ap):
         for typ in ("film", "serial"):
             items = (api.get(L) or {}).get(typ) or []
             if len(items) < 5 or api_age > 2: continue
+            # ręczna lista z tego samego dnia lub nowsza wygrywa: API bywa niepełne (brakuje pozycji z FlixPatrol)
+            man_top = TOPSRC.get(L, {}).get(typ)
+            if man_top and man_top["d"] >= api["date"]: continue
             pn = names[L]
             pool = [r for r in new_db if r["typ"] == typ and pn in r["p"]]
             by_im = {}
