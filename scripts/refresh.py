@@ -1,10 +1,11 @@
-"""Scala pobrany katalog JustWatch (scripts/fetch_catalog.mjs) z bazą w index.html.
+"""Scala pobrany katalog JustWatch (scripts/fetch_catalog.mjs) z bazą w data.json (i blokiem startowym w index.html).
 
 Dopasowanie: IMDb -> tytuł+rok+typ -> tytuł+rok±1. Zachowuje pola, których
 JustWatch nie zna (ot, fw, a). Ustawia datę „Stan bazy” w nagłówku.
 Kończy się błędem (kod 1) i niczego nie zapisuje, gdy wynik wygląda podejrzanie.
 """
 import json, re, unicodedata, collections, datetime, os, sys
+import catalog
 
 TODAY_D = datetime.date.today()
 TODAY = TODAY_D.isoformat()
@@ -23,8 +24,7 @@ def norm(s):
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 html = open(INDEX, encoding="utf-8").read()
-m = re.search(r'<script type="application/json" id="data">(.*?)</script>', html, re.S)
-db = json.loads(m.group(1).replace("<\\/", "</"))
+db = catalog.read_db()
 cat = json.load(open(os.path.join(DATA_DIR, "catalog.json"), encoding="utf-8"))
 # tytuły z rankingów, których pobranie katalogu nie zwróciło (top_dodatkowe.json, ważne 14 dni)
 from rank_match import match_title, load_aliases
@@ -306,14 +306,13 @@ if problems:
     print("PRZERWANO, baza nie została zapisana:", "; ".join(problems))
     sys.exit(1)
 
-blob = json.dumps(new_db, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-html = html.replace(m.group(0), '<script type="application/json" id="data">' + blob + "</script>", 1)
+html = catalog.write_db(new_db, html)
 html = re.sub(r'(<script type="application/json" id="topsrc">).*?(</script>)', lambda mm: mm.group(1) + json.dumps(TOPSRC, ensure_ascii=False, separators=(",", ":")) + mm.group(2), html, count=1, flags=re.S)
 stan = f"Stan bazy: {TODAY_D.day} {MONTHS[TODAY_D.month - 1]} {TODAY_D.year}"
 html, nk = re.subn(r"Stan bazy: \d{1,2} \S+ \d{4}", stan, html)
 print(stan, "(podmieniono:", nk, ")")
 open(INDEX, "w", encoding="utf-8", newline="").write(html)
-print("zapisano index.html")
+print("zapisano index.html i data.json")
 
 # data ostatniej zmiany w mapie strony dla Google
 sm = os.path.join(ROOT, "sitemap.xml")

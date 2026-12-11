@@ -12,6 +12,7 @@ gdy tytułu nie ma w bazie, dopisuje go do top_dodatkowe.json (dołączy przy na
 Na końcu pyta, czy zrobić commit i push (blokują one automatyczną aktualizację, jeśli zostaną niezapisane).
 """
 import argparse, datetime, difflib, json, os, re, subprocess, sys, urllib.request
+import catalog
 
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -228,8 +229,7 @@ def main():
     if not parsed:
         sys.exit("Nie rozpoznałem żadnego rankingu w tekście. Sprawdź format albo użyj --platforma/--typ.")
 
-    html = open(INDEX, encoding="utf-8").read()
-    db = json.loads(re.search(r'id="data">(.*?)</script>', html, re.S).group(1).replace("<\\/", "</"))
+    db = catalog.read_db()
     aliases = load_aliases()
     alias_file = load_json(ALIAS_PATH, {"_opis": "Nazwa z rankingu -> tytuł w bazie albo numer IMDb (tt…). Uzupełniane automatycznie przez wklej_ranking.py; można poprawiać ręcznie."})
     extras = load_json(EXTRA, [])

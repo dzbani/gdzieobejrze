@@ -1,4 +1,4 @@
-"""Generuje statyczne strony katalogu (SEO) z bazy w index.html.
+"""Generuje statyczne strony katalogu (SEO) z bazy w data.json.
 
 Strony: /<platforma>/ (centrum), /<platforma>/filmy/, /<platforma>/seriale/,
 /<platforma>/<gatunek>/, /najlepsze-filmy/, /najlepsze-seriale/, /nowosci/.
@@ -6,6 +6,7 @@ Uzupełnia też obszar nawigacji w index.html (między znacznikami NAV-START / N
 i zapisuje pełny sitemap.xml. Uruchamiać po scripts/refresh.py.
 """
 import json, re, os, sys, html, datetime, shutil
+import catalog
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, "index.html")
@@ -65,8 +66,7 @@ e = html.escape
 
 # ---------- dane ----------
 src = open(INDEX, encoding="utf-8").read()
-m = re.search(r'<script type="application/json" id="data">(.*?)</script>', src, re.S)
-DB = json.loads(m.group(1).replace("<\\/", "</"))
+DB = catalog.read_db()
 mt = re.search(r'<script type="application/json" id="topsrc">(.*?)</script>', src, re.S)
 TOPSRC = json.loads(mt.group(1)) if mt else {}
 LATEST_A = max((r["a"] for r in DB if r.get("a")), default=TODAY)
