@@ -336,6 +336,8 @@
     scrollbar-width:thin;
     scrollbar-color:var(--line) transparent;
   }
+  .sec-note a{color:var(--accent)}
+  .news-card.news-more{justify-content:center;align-items:center;text-align:center;font-weight:700;color:var(--accent);text-decoration:none}
   .news-card{
     flex:0 0 210px;
     background:var(--panel);
@@ -1310,12 +1312,14 @@ const nf = new Intl.NumberFormat("pl-PL");
   const fmt = d => { const [y,m,dd] = d.split("-"); return `${+dd}.${m}`; };
   const n = items.length, few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
   const what = n === 1 ? "tytuł dodany" : few ? "tytuły dodane" : "tytułów dodanych";
-  document.getElementById("newsNote").textContent = `${n} ${what} w ostatnim tygodniu`;
-  document.getElementById("newsRow").innerHTML = items.map(r=>`<div class="news-card">
+  const SHOW = 20;
+  document.getElementById("newsNote").innerHTML = `${n} ${what} w ostatnim tygodniu · <a href="/nowosci/">zobacz wszystkie</a>`;
+  document.getElementById("newsRow").innerHTML = items.slice(0, SHOW).map(r=>`<div class="news-card">
       <a href="${urlFor(r)}" target="_blank" rel="noopener">${r.t}</a>
       <span class="nc-meta">${r.typ==="serial"?"serial":"film"} · ${r.y}${r.r?` · IMDb ${r.r.toFixed(1)}`:""} · dodano ${fmt(r.a)}</span>
       <div class="tags">${tagsHtml(r)}</div>
-    </div>`).join("");
+    </div>`).join("")
+    + (n > SHOW ? `<a class="news-card news-more" href="/nowosci/">Wszystkie nowości →</a>` : "");
 })();
 
 function topItemHtml(r, rank){
