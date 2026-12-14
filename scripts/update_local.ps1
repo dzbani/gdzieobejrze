@@ -31,6 +31,19 @@ function Invoke-Step([string]$name, [scriptblock]$cmd) {
     if ($LASTEXITCODE -ne 0) { throw "${name}: kod wyjścia $LASTEXITCODE" }
 }
 
+# push z ponowieniami: tuż po wybudzeniu komputera sieć bywa jeszcze niedostępna
+function Invoke-Push {
+    $waits = 15, 30, 60, 120
+    for ($try = 0; ; $try++) {
+        try { Invoke-Step "push" { git push --quiet origin main }; return }
+        catch {
+            if ($try -ge $waits.Count) { throw }
+            Write-Log "Push nieudany (próba $($try + 1) z $($waits.Count + 1)), ponawiam za $($waits[$try]) s."
+            Start-Sleep -Seconds $waits[$try]
+        }
+    }
+}
+
 try {
     Set-Location $repo
     Write-Log "START aktualizacji bazy"
@@ -58,8 +71,19 @@ try {
     if (Test-Path scripts/generated_dirs.json) { $genDirs = @(Get-Content scripts/generated_dirs.json -Raw | ConvertFrom-Json) }
     $paths = @("index.html", "data.json", "sitemap.xml", "scripts/generated_dirs.json") + $genDirs
     if (-not $dbChanged) {
-        Write-Log "Brak zmian w bazie — nic do wysłania."
-        $title = "aktualizacja bez zmian"
+        # commit z wcześniejszego biegu, którego nie udało się wysłać; tylko gdy czekają same
+        # automatyczne aktualizacje — ręcznych commitów skrypt sam nie publikuje
+        $pending = @(git log --format=%s origin/main..HEAD)
+        $manual = @($pending | Where-Object { $_ -notlike "Automatyczna aktualizacja bazy*" })
+        if ($pending.Count -and -not $manual.Count) {
+            Write-Log "Brak zmian w bazie, ale czekają niewysłane aktualizacje: $($pending.Count)."
+            Invoke-Push
+            Write-Log "Wysłano zaległą aktualizację bazy na GitHuba."
+            $title = "wysłano zaległą aktualizację"
+        } else {
+            Write-Log "Brak zmian w bazie — nic do wysłania."
+            $title = "aktualizacja bez zmian"
+        }
     } else {
         $date = Get-Date -Format "yyyy-MM-dd"
         # git bywa chwilowo odmawiający zapisu obiektów („Permission denied”) — dodajemy po jednej ścieżce, z ponowieniami
@@ -74,7 +98,7 @@ try {
             }
             git commit --quiet -m "Automatyczna aktualizacja bazy ($date)"
         }
-        Invoke-Step "push" { git push --quiet origin main }
+        Invoke-Push
         Write-Log "Wysłano aktualizację bazy na GitHuba."
         $title = "baza zaktualizowana"
     }
