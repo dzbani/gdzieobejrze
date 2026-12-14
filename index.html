@@ -831,7 +831,7 @@
   <details class="note">
     <summary><strong>O danych</strong> <span>— tylko oferty w abonamencie · źródło: JustWatch</span></summary>
     <div class="note-body">
-    <strong>Skąd te dane:</strong> lista pobrana bezpośrednio z bazy JustWatch (API katalogowe) dla filmów i seriali z lat 1940&ndash;2026 dostępnych w Polsce w ramach abonamentu (nie licząc wypożyczeń/zakupów cyfrowych) na Netflix, Prime Video, Disney+, HBO Max, Canal+ Online i SkyShowtime &mdash; to wszystkie tytuły spełniające ten warunek, nie wybrany podzbiór. Rok, kraj produkcji i ocena IMDb pochodzą z tej samej bazy (dla seriali rok oznacza premierę pierwszego sezonu; ocena jest nieznana dla <span id="statNoRating">800</span> tytułów, kraj dla <span id="statNoCountry">94</span>). <strong>Tytuły są klikalne</strong> &mdash; prowadzą bezpośrednio na stronę danego tytułu na Filmwebie (opis, obsada, oceny widzów), a gdy nie udało się automatycznie dopasować tytułu do Filmweba &mdash; do wyszukiwania tego tytułu na Filmwebie. Na której platformie dany tytuł jest dostępny, widać od razu w kolumnie &bdquo;Platformy&rdquo; &mdash; kliknięcie znaczka platformy otwiera ten tytuł na platformie (na telefonie w aplikacji, jeśli jest zainstalowana). <strong>Aktualizacja:</strong> baza odświeża się automatycznie raz dziennie; data w nagłówku pokazuje ostatnią aktualizację.
+    <strong>Skąd te dane:</strong> lista pobrana bezpośrednio z bazy JustWatch (API katalogowe) dla filmów i seriali z lat 1940&ndash;2026 dostępnych w Polsce w ramach abonamentu (nie licząc wypożyczeń/zakupów cyfrowych) na Netflix, Prime Video, Disney+, HBO Max, Canal+ Online i SkyShowtime &mdash; to wszystkie tytuły spełniające ten warunek, nie wybrany podzbiór. Rok, kraj produkcji i ocena IMDb pochodzą z tej samej bazy (dla seriali rok oznacza premierę pierwszego sezonu; ocena jest nieznana dla <span id="statNoRating">800</span> tytułów, kraj dla <span id="statNoCountry">94</span>). <strong>Tytuły są klikalne</strong> &mdash; prowadzą bezpośrednio na stronę danego tytułu na Filmwebie (opis, obsada, oceny widzów), a gdy nie udało się automatycznie dopasować tytułu do Filmweba &mdash; do wyszukiwania tego tytułu na Filmwebie. Na której platformie dany tytuł jest dostępny, widać od razu w kolumnie &bdquo;Platformy&rdquo; &mdash; kliknięcie znaczka platformy otwiera ten tytuł na platformie (na telefonie w aplikacji, jeśli jest zainstalowana). <strong>Kolejność:</strong> przy sortowaniu od najwyższej oceny najpierw są tytuły ocenione przez co najmniej 5000 osób na IMDb, a pozostałe po nich. <strong>Aktualizacja:</strong> baza odświeża się automatycznie raz dziennie; data w nagłówku pokazuje ostatnią aktualizację.
     </div>
   </details>
 
@@ -1060,8 +1060,12 @@ function matches(row){
   return true;
 }
 
+// ocena oparta na garstce głosów nie powinna otwierać listy: przy „od najlepszych” takie tytuły idą niżej
+const MIN_VOTES = 5000;
+function trusted(r){ return r.r && (r.v||0) >= MIN_VOTES ? 1 : 0; }
 function cmp(a,b){
   const k = state.sortKey;
+  if(k==="r" && state.sortDir==="desc" && trusted(a) !== trusted(b)) return trusted(b) - trusted(a);
   let av = a[k], bv = b[k];
   if(k==="p"){ av = a.p.join(","); bv = b.p.join(","); }
   const aNull = (av===null||av===undefined||av==="");
