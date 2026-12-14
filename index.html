@@ -1065,7 +1065,7 @@ document.querySelectorAll("thead th[data-key]").forEach(th=>{
 });
 
 function matches(row){
-  if(state.q && !row._s.includes(state.q)) return false;
+  if(state.q && !(similar ? similar.has(row) : row._s.includes(state.q))) return false;
   if(state.plats.size && !row.p.some(p=>state.plats.has(p))) return false;
   if(state.dec !== "all" && row.d !== state.dec) return false;
   if(state.ratedOnly && (row.r===null || row.r===undefined)) return false;
@@ -1117,7 +1117,8 @@ function byRelevance(){ return !!state.q && !state.sortManual; }
 function relevance(row){
   const q = state.q;
   let best = 9;
-  for(const s of [row._t, row._o]){
+  const names = row._s.includes("-") ? [row._t, row._o, row._t.replace(/-/g,""), row._o.replace(/-/g,"")] : [row._t, row._o];
+  for(const s of names){
     const i = s.indexOf(q);
     if(i < 0) continue;
     const start = i === 0 || !/[a-z0-9]/.test(s[i-1]);
@@ -1127,9 +1128,62 @@ function relevance(row){
   }
   return best;
 }
+// literówki: gdy frazy nie ma w żadnym tytule, szukamy tytułów o podobnie zapisanych słowach
+let similar = null, similarFor = "", vocab = null;
+const wordsOf = s => s.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// liczba poprawek (wstawienie, usunięcie, zamiana, przestawienie) albo max+1, gdy za dużo
+function typos(a, b, max){
+  if(Math.abs(a.length - b.length) > max) return max + 1;
+  let two = [], prev = Array.from({length:b.length+1}, (_,j)=>j);
+  for(let i = 1; i <= a.length; i++){
+    const cur = [i];
+    let low = i;
+    for(let j = 1; j <= b.length; j++){
+      let v = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if(i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) v = Math.min(v, two[j-2] + 1);
+      cur.push(v);
+      if(v < low) low = v;
+    }
+    if(low > max) return max + 1;
+    two = prev; prev = cur;
+  }
+  return prev[b.length];
+}
+function findSimilar(q){
+  if(q.length < 4 || DATA.some(r=>r._s.includes(q))) return null;
+  if(!vocab){
+    vocab = new Map();
+    DATA.forEach(r=>{
+      r._w = new Set([...wordsOf(r._t), ...wordsOf(r._o)]);
+      r._w.forEach(w=>{ if(!vocab.has(w)) vocab.set(w, []); vocab.get(w).push(r); });
+    });
+  }
+  const asked = wordsOf(q);
+  let found = null;
+  asked.forEach((word, n)=>{
+    // krótkie słowa muszą się zgadzać, w dłuższych wolno się pomylić raz albo dwa
+    const max = word.length <= 3 ? 0 : word.length <= 7 ? 1 : 2;
+    const last = n === asked.length - 1;
+    const hits = new Map();
+    vocab.forEach((rows, w)=>{
+      let d = 0;
+      if(w !== word){
+        if((word.length >= 3 || last) && w.startsWith(word)) d = 1;
+        else if(max && (d = typos(word, w, max)) <= max){}
+        // ostatnie słowo bywa jeszcze niedopisane
+        else if(last && word.length >= 5 && w.length > word.length && typos(word, w.slice(0, word.length), 1) <= 1) d = 2;
+        else return;
+      }
+      rows.forEach(r=>{ if(!hits.has(r) || hits.get(r) > d) hits.set(r, d); });
+    });
+    if(found === null) found = hits;
+    else found = new Map([...found].filter(([r])=>hits.has(r)).map(([r,d])=>[r, d + hits.get(r)]));
+  });
+  return found && found.size ? found : null;
+}
 function sortRows(rows){
   if(!byRelevance()) return rows.sort(cmp);
-  const tier = new Map(rows.map(r=>[r, relevance(r)]));
+  const tier = new Map(rows.map(r=>[r, similar ? similar.get(r) : relevance(r)]));
   return rows.sort((a,b)=> tier.get(a) - tier.get(b) || (b.v||0) - (a.v||0) || cmp(a,b));
 }
 
@@ -1255,12 +1309,15 @@ function render(){
     clearBtn.hidden = !hasActiveFilters();
     return;
   }
+  if(state.q !== similarFor){ similarFor = state.q; similar = state.q ? findSimilar(state.q) : null; }
   filtered = sortRows(DATA.filter(matches));
   page = 0;
   showPage();
   document.getElementById("empty").style.display = filtered.length ? "none":"block";
   if(!filtered.length) renderEmpty();
-  document.getElementById("countLine").textContent = `Pokazano ${filtered.length} z ${DATA.length} tytułów`;
+  document.getElementById("countLine").textContent = similar && filtered.length
+    ? `Brak dokładnych trafień dla „${document.getElementById("search").value.trim()}”. Podobne tytuły: ${filtered.length}`
+    : `Pokazano ${filtered.length} z ${DATA.length} tytułów`;
   clearBtn.hidden = !hasActiveFilters();
   document.getElementById("home").hidden = hasActiveFilters();
   document.getElementById("backHome").hidden = !hasActiveFilters();
@@ -1464,7 +1521,9 @@ randomBtnEl.disabled = true;
 fetch("/data.json?v=" + HOME.v)
   .then(res=>{ if(!res.ok) throw new Error(res.status); return res.json(); })
   .then(rows=>{
-    rows.forEach(r=>{ r._s = fold(r.t + (r.ot ? " " + r.ot : "")); r._t = fold(r.t); r._o = fold(r.ot || ""); });
+    rows.forEach(r=>{ r._s = fold(r.t + (r.ot ? " " + r.ot : "")); r._t = fold(r.t); r._o = fold(r.ot || "");
+      // „spiderman” i „spider man” mają znaleźć „Spider-Man”
+      if(r._s.includes("-")) r._s += " " + r._s.replace(/-/g,"") + " " + r._s.replace(/-/g," "); });
     DATA = rows; loaded = true;
     initCountrySelect();
     initGenreSelect();
