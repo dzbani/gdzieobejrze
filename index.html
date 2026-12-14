@@ -274,6 +274,11 @@
   }
   .back-home:hover{background:var(--accent);color:var(--accent-ink)}
   .back-home[hidden]{display:none}
+  /* w trakcie wyszukiwania wyniki mają być tuż pod polem */
+  .filters-toggle{display:none;margin-left:8px}
+  .filters-toggle[aria-expanded="true"]{background:var(--accent);color:var(--accent-ink)}
+  html.searching .random-out,
+  html.searching details.note{display:none}
   .home-sec{margin-bottom:24px}
   .sec-head{
     display:flex;
@@ -663,6 +668,12 @@
     .tags{gap:7px}
     .searchbar #search{flex:1 1 100%}
     .btn-random{width:100%;justify-content:center}
+    html.searching header.hero,
+    html.searching .btn-random,
+    html.searching .theme-toggle,
+    html.searching .controls:not(.open){display:none}
+    html.searching .filters-toggle{display:inline-block}
+    html.searching .filters-toggle[hidden]{display:none}
     .plat-tiles{
       grid-template-columns:none;
       grid-auto-flow:column;
@@ -808,6 +819,7 @@
     <div class="sec-head list-head"><h2>Wszystkie tytuły</h2></div>
   </div>
   <button class="back-home" id="backHome" type="button" hidden>← Wróć do strony głównej</button>
+  <button class="back-home filters-toggle" id="filtersToggle" type="button" aria-expanded="false" hidden>Filtry</button>
   <section class="home-sec plat-top" id="platTopSec" hidden>
     <div class="sec-head"><h2 id="platTopTitle">TOP 10</h2><span class="sec-note" id="platTopNote"></span></div>
     <div class="top-box">
@@ -930,7 +942,7 @@ document.getElementById('themeToggle').addEventListener('click', ()=>{
 updateThemeIcon();
 
 const platOrder = ["Netflix","Prime Video","Disney+","HBO Max","Canal+","SkyShowtime"];
-const state = { q:"", plats:new Set(), dec:"all", ratedOnly:false, country:"all", genre:"all", typ:"all", sortKey:"r", sortDir:"desc" };
+const state = { q:"", plats:new Set(), dec:"all", ratedOnly:false, country:"all", genre:"all", typ:"all", sortKey:"r", sortDir:"desc", sortManual:false };
 
 const countrySelEl = document.getElementById("countrySel");
 function initCountrySelect(){
@@ -1012,7 +1024,7 @@ let searchTimer;
 document.getElementById("search").addEventListener("input", (e)=>{
   const v = fold(e.target.value.trim());
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(()=>{ state.q = v; render(); syncUrlQuery(e.target.value.trim()); }, 150);
+  searchTimer = setTimeout(()=>{ if(v !== state.q) state.sortManual = false; state.q = v; render(); syncUrlQuery(e.target.value.trim()); }, 150);
 });
 function syncUrlQuery(q){
   try{
@@ -1025,10 +1037,11 @@ function syncUrlQuery(q){
 document.querySelectorAll("thead th[data-key]").forEach(th=>{
   th.addEventListener("click", ()=>{
     const key = th.dataset.key;
-    if(state.sortKey === key){ state.sortDir = state.sortDir === "asc" ? "desc":"asc"; }
+    if(state.sortKey === key && !byRelevance()){ state.sortDir = state.sortDir === "asc" ? "desc":"asc"; }
     else { state.sortKey = key; state.sortDir = (key==="t") ? "asc":"desc"; }
     document.querySelectorAll("thead th").forEach(x=>x.classList.remove("active"));
     th.classList.add("active");
+    state.sortManual = true;
     render();
   });
 });
@@ -1060,6 +1073,45 @@ function cmp(a,b){
   if(av<bv) return state.sortDir==="asc" ? -1:1;
   if(av>bv) return state.sortDir==="asc" ? 1:-1;
   return 0;
+}
+
+// przy wpisanej frazie (i bez ręcznego sortowania) najpierw najtrafniejsze tytuły
+function byRelevance(){ return !!state.q && !state.sortManual; }
+function relevance(row){
+  const q = state.q;
+  let best = 9;
+  for(const s of [row._t, row._o]){
+    const i = s.indexOf(q);
+    if(i < 0) continue;
+    const start = i === 0 || !/[a-z0-9]/.test(s[i-1]);
+    const end = !/[a-z0-9]/.test(s[i+q.length] || "");
+    const tier = s === q ? 0 : i === 0 && end ? 1 : start && end ? 2 : i === 0 ? 3 : start ? 4 : 5;
+    if(tier < best) best = tier;
+  }
+  return best;
+}
+function sortRows(rows){
+  if(!byRelevance()) return rows.sort(cmp);
+  const tier = new Map(rows.map(r=>[r, relevance(r)]));
+  return rows.sort((a,b)=> tier.get(a) - tier.get(b) || (b.v||0) - (a.v||0) || cmp(a,b));
+}
+
+let filtersOpen = false;
+const filtersBtn = document.getElementById("filtersToggle");
+filtersBtn.addEventListener("click", ()=>{ filtersOpen = !filtersOpen; applySearchMode(); });
+function applySearchMode(){
+  const root = document.documentElement;
+  const searching = !!state.q;
+  const entering = searching && !root.classList.contains("searching");
+  root.classList.toggle("searching", searching);
+  if(!searching) filtersOpen = false;
+  // filtry włączone poza frazą muszą zostać widoczne, żeby dało się je zdjąć
+  const others = !!(state.plats.size || state.dec !== "all" || state.ratedOnly || state.typ !== "all" || state.country !== "all" || state.genre !== "all");
+  document.querySelector(".controls").classList.toggle("open", filtersOpen || others);
+  filtersBtn.hidden = !searching || others;
+  filtersBtn.setAttribute("aria-expanded", filtersOpen ? "true":"false");
+  document.querySelectorAll("thead th[data-key]").forEach(th=>th.classList.toggle("active", !byRelevance() && th.dataset.key === state.sortKey));
+  if(entering && window.innerWidth <= 640) window.scrollTo({top:0, behavior:"instant"});
 }
 
 const CHUNK = 100;
@@ -1157,12 +1209,15 @@ pagerRow.addEventListener("click", (e)=>{
 });
 
 function render(){
+  applySearchMode();
   if(!loaded){
+    document.getElementById("home").hidden = hasActiveFilters();
+    document.getElementById("backHome").hidden = !hasActiveFilters();
     document.getElementById("countLine").textContent = "Wczytuję katalog…";
     clearBtn.hidden = !hasActiveFilters();
     return;
   }
-  filtered = DATA.filter(matches).sort(cmp);
+  filtered = sortRows(DATA.filter(matches));
   page = 0;
   showPage();
   document.getElementById("empty").style.display = filtered.length ? "none":"block";
@@ -1369,7 +1424,7 @@ randomBtnEl.disabled = true;
 fetch("/data.json?v=" + HOME.v)
   .then(res=>{ if(!res.ok) throw new Error(res.status); return res.json(); })
   .then(rows=>{
-    rows.forEach(r=>{ r._s = fold(r.t + (r.ot ? " " + r.ot : "")); });
+    rows.forEach(r=>{ r._s = fold(r.t + (r.ot ? " " + r.ot : "")); r._t = fold(r.t); r._o = fold(r.ot || ""); });
     DATA = rows; loaded = true;
     initCountrySelect();
     initGenreSelect();
