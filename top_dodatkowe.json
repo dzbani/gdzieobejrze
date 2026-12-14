@@ -121,5 +121,67 @@
       "prv"
     ],
     "data": "2026-12-09"
+  },
+  {
+    "node": {
+      "id": "ts471908",
+      "objectType": "SHOW",
+      "objectId": 471908,
+      "content": {
+        "title": "Akademia magii",
+        "originalTitle": "Coven Academy",
+        "originalReleaseYear": 2026,
+        "runtime": 16,
+        "genres": [
+          {
+            "shortName": "cmy",
+            "translation": "Komedia"
+          },
+          {
+            "shortName": "drm",
+            "translation": "Dramat"
+          },
+          {
+            "shortName": "fnt",
+            "translation": "Fantasy"
+          },
+          {
+            "shortName": "hrr",
+            "translation": "Horror"
+          },
+          {
+            "shortName": "fml",
+            "translation": "Dzieci & Rodzinny"
+          },
+          {
+            "shortName": "trl",
+            "translation": "Mystery & Thriller"
+          },
+          {
+            "shortName": "rma",
+            "translation": "Romans"
+          },
+          {
+            "shortName": "scf",
+            "translation": "Science-Fiction"
+          }
+        ],
+        "externalIds": {
+          "imdbId": "tt36064406"
+        },
+        "scoring": {
+          "imdbScore": 6.2,
+          "imdbVotes": 2923
+        },
+        "productionCountries": [
+          "US"
+        ]
+      },
+      "offers": []
+    },
+    "pkgs": [
+      "dnp"
+    ],
+    "data": "2026-12-14"
   }
 ]
