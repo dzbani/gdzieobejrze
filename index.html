@@ -446,6 +446,9 @@
 
   .selects{display:flex;gap:12px;min-width:0}
   .selects select{max-width:230px;min-width:0}
+  /* na telefonie nie ma nagłówków tabeli, więc sortowanie jest listą */
+  .sort-row{display:none}
+  #sortSel,
   #countrySel,
   #genreSel{
     font-family:"JetBrains Mono",monospace;
@@ -702,6 +705,8 @@
     .selects{width:100%;gap:8px}
     #countrySel,
     #genreSel{flex:1 1 0;width:0;min-width:0}
+    .sort-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-family:"JetBrains Mono",monospace;font-size:.74rem;color:var(--ink-dim)}
+    #sortSel{flex:1 1 0;min-width:0}
   }
 
   /* Safety net: no single element should ever be able to force the whole
@@ -866,6 +871,17 @@
     </select>
     </div>
     <button class="chip clear" id="clearFilters" type="button" hidden>Wyczyść filtry</button>
+  </div>
+
+  <div class="sort-row">
+    <label for="sortSel">Sortuj</label>
+    <select id="sortSel">
+      <option value="rel" hidden disabled>Najtrafniejsze</option>
+      <option value="r-desc">Najlepiej oceniane</option>
+      <option value="y-desc">Najnowsze</option>
+      <option value="y-asc">Najstarsze</option>
+      <option value="t-asc">Tytuł A–Z</option>
+    </select>
   </div>
 
   <p class="count-line" id="countLine"></p>
@@ -1065,6 +1081,18 @@ function matches(row){
 // ocena oparta na garstce głosów nie powinna otwierać listy: przy „od najlepszych” takie tytuły idą niżej
 const MIN_VOTES = 5000;
 function trusted(r){ return r.r && (r.v||0) >= MIN_VOTES ? 1 : 0; }
+const collator = new Intl.Collator("pl");
+const sortSelEl = document.getElementById("sortSel");
+sortSelEl.addEventListener("change", ()=>{
+  if(sortSelEl.value === "rel"){ state.sortKey = "r"; state.sortDir = "desc"; state.sortManual = false; }
+  else { [state.sortKey, state.sortDir] = sortSelEl.value.split("-"); state.sortManual = true; }
+  render();
+});
+function syncSortSel(){
+  const rel = sortSelEl.options[0];
+  rel.hidden = rel.disabled = !state.q;
+  sortSelEl.value = byRelevance() ? "rel" : state.sortKey + "-" + state.sortDir;
+}
 function cmp(a,b){
   const k = state.sortKey;
   if(k==="r" && state.sortDir==="desc" && trusted(a) !== trusted(b)) return trusted(b) - trusted(a);
@@ -1076,8 +1104,11 @@ function cmp(a,b){
   if(aNull) return 1;
   if(bNull) return -1;
   if(typeof av === "string"){ av = av.toLowerCase(); bv = bv.toLowerCase(); }
-  if(av<bv) return state.sortDir==="asc" ? -1:1;
-  if(av>bv) return state.sortDir==="asc" ? 1:-1;
+  // cudzysłowy, spacje i „¿” na początku tytułu nie decydują o miejscu w kolejności A–Z
+  const d = k==="t" ? collator.compare(av.replace(/^[^\p{L}\p{N}]+/u,""), bv.replace(/^[^\p{L}\p{N}]+/u,"")) : av<bv ? -1 : av>bv ? 1 : 0;
+  if(d) return state.sortDir==="asc" ? d : -d;
+  // w obrębie jednego roku najpierw dobrze ocenione, a nie przypadkowe
+  if(k==="y") return trusted(b) - trusted(a) || (b.r||0) - (a.r||0) || (b.v||0) - (a.v||0);
   return 0;
 }
 
@@ -1117,6 +1148,7 @@ function applySearchMode(){
   filtersBtn.hidden = !searching || others;
   filtersBtn.setAttribute("aria-expanded", filtersOpen ? "true":"false");
   document.querySelectorAll("thead th[data-key]").forEach(th=>th.classList.toggle("active", !byRelevance() && th.dataset.key === state.sortKey));
+  syncSortSel();
   if(entering && window.innerWidth <= 640) window.scrollTo({top:0, behavior:"instant"});
 }
 
