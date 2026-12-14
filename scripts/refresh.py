@@ -281,6 +281,8 @@ if os.path.exists(ap):
             for rank, r in found.items():
                 r.setdefault("kp", {})[L] = rank
             TOPSRC.setdefault(L, {})[typ] = {"d": api["date"], "z": "api"}
+            # API pomija tytuły spoza swojego katalogu — strona mówi wtedy, ilu brakuje
+            if len(items) < 10: TOPSRC[L][typ]["u"] = 10 - len(items)
             print("TOP z API", pn, typ, "dopasowano", len(found), "z", len(items))
 
 print("było:", len(db), "-> jest:", len(new_db))
