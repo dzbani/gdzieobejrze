@@ -668,7 +668,7 @@
       gap:8px;
       padding-block:8px;
     }
-    .stat-row{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:10px}
+    .stat-row{width:100%;flex-wrap:nowrap;justify-content:flex-start;gap:32px}
     .stat b{font-size:1.15rem}
     .stat span{font-size:.56rem;letter-spacing:.04em;white-space:nowrap}
     header.hero{gap:14px 28px;padding-bottom:16px;margin-bottom:16px}
@@ -800,8 +800,6 @@
     <div class="stat-row">
       <div class="stat"><b id="statTotal">0</b><span>tytułów</span></div>
       <div class="stat"><b id="statSeries">0</b><span>seriali</span></div>
-      <div class="stat"><b id="statRated">0</b><span>z oceną IMDb</span></div>
-      <div class="stat"><b id="statCountries">0</b><span>krajów</span></div>
     </div>
   </header>
 
@@ -1525,8 +1523,6 @@ document.getElementById("randomBtn").addEventListener("click", ()=>{
 
 document.getElementById("statTotal").textContent = HOME.total;
 document.getElementById("statSeries").textContent = HOME.series;
-document.getElementById("statRated").textContent = HOME.rated;
-document.getElementById("statCountries").textContent = HOME.countries;
 document.getElementById("statNoRating").textContent = HOME.total - HOME.rated;
 document.getElementById("statNoCountry").textContent = HOME.noCountry;
 
