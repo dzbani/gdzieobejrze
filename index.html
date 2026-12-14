@@ -448,6 +448,9 @@
   .selects select{max-width:230px;min-width:0}
   /* na telefonie nie ma nagłówków tabeli, więc sortowanie jest listą */
   .sort-row{display:none}
+  .dec-row{display:contents}
+  #decSel{display:none}
+  #decSel,
   #sortSel,
   #countrySel,
   #genreSel{
@@ -707,6 +710,10 @@
     #genreSel{flex:1 1 0;width:0;min-width:0}
     .sort-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-family:"JetBrains Mono",monospace;font-size:.74rem;color:var(--ink-dim)}
     #sortSel{flex:1 1 0;min-width:0}
+    /* dziewięć dekad nie mieści się w rzędzie — na telefonie zamiast przycisków lista */
+    #decChips{display:none}
+    .dec-row{display:flex;gap:8px;align-items:center;width:100%}
+    #decSel{display:block;flex:1 1 0;min-width:0}
   }
 
   /* Safety net: no single element should ever be able to force the whole
@@ -861,7 +868,10 @@
       <button class="chip dec" data-dec="2010-2019" aria-pressed="false">Lata 10.</button>
       <button class="chip dec" data-dec="2020-2029" aria-pressed="false">Lata 20.</button>
     </div>
-    <button class="chip" id="ratedOnly" aria-pressed="false">Tylko z oceną</button>
+    <div class="dec-row">
+      <button class="chip" id="ratedOnly" aria-pressed="false">Tylko z oceną</button>
+      <select id="decSel" aria-label="Filtruj wg dekady"></select>
+    </div>
     <div class="selects">
     <select id="countrySel" aria-label="Filtruj wg kraju">
       <option value="all">Wszystkie kraje</option>
@@ -1031,6 +1041,14 @@ document.getElementById("decChips").addEventListener("click", (e)=>{
   state.dec = btn.dataset.dec;
   render();
 });
+
+const decSelEl = document.getElementById("decSel");
+document.querySelectorAll(".chip.dec").forEach(c=>decSelEl.add(new Option(c.textContent, c.dataset.dec)));
+function syncDec(){
+  decSelEl.value = state.dec;
+  document.querySelectorAll(".chip.dec").forEach(c=>c.setAttribute("aria-pressed", c.dataset.dec === state.dec ? "true":"false"));
+}
+decSelEl.addEventListener("change", ()=>{ state.dec = decSelEl.value; render(); });
 
 document.getElementById("ratedOnly").addEventListener("click", (e)=>{
   state.ratedOnly = !state.ratedOnly;
@@ -1203,6 +1221,7 @@ function applySearchMode(){
   filtersBtn.setAttribute("aria-expanded", filtersOpen ? "true":"false");
   document.querySelectorAll("thead th[data-key]").forEach(th=>th.classList.toggle("active", !byRelevance() && th.dataset.key === state.sortKey));
   syncSortSel();
+  syncDec();
   if(entering && window.innerWidth <= 640) window.scrollTo({top:0, behavior:"instant"});
 }
 
