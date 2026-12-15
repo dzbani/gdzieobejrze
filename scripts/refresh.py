@@ -23,6 +23,17 @@ def norm(s):
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
+def clean(t):
+    """Porządkuje tytuł ze źródła: spacje, doklejony rok „(2018)” i numer odcinka „S01E01”."""
+    # tylko zwykłe spacje: twarde (\xa0) po „w”, „i”, „z” to celowa polska typografia źródła
+    t = re.sub(r" {2,}", " ", t).strip(" ")
+    t = re.sub(r"\s*\((?:19|20)\d{2}\)$", "", t)
+    t = re.sub(r"\s+S\d{1,2}\s?E\d{1,3}$", "", t)
+    return t
+
+def placeholder(t):
+    return bool(re.match(r"(?i)^untitled\b", t.strip()))
+
 html = open(INDEX, encoding="utf-8").read()
 db = catalog.read_db()
 cat = json.load(open(os.path.join(DATA_DIR, "catalog.json"), encoding="utf-8"))
@@ -57,13 +68,13 @@ by_key = collections.defaultdict(list)
 for i, r in enumerate(db):
     if r.get("imdb"):
         by_imdb[r["imdb"]].append(i)
-    by_key[(norm(r["t"]), r.get("y"), r["typ"])].append(i)
+    by_key[(norm(clean(r["t"])), r.get("y"), r["typ"])].append(i)
 
 used = set()
 def find(n):
     c = n["content"]
     typ = "film" if n["objectType"] == "MOVIE" else "serial"
-    imdb = (c.get("externalIds") or {}).get("imdbId"); y = c.get("originalReleaseYear"); t = c["title"]
+    imdb = (c.get("externalIds") or {}).get("imdbId"); y = c.get("originalReleaseYear"); t = clean(c["title"])
     if imdb:
         for i in by_imdb.get(imdb, []):
             if i not in used and db[i]["typ"] == typ:
@@ -130,6 +141,7 @@ def country(codes):
 new_db, added, plat, rat = [], [], [], 0
 for e in cat:
     n = e["node"]; c = n["content"]
+    if placeholder(c["title"]): continue
     typ = "film" if n["objectType"] == "MOVIE" else "serial"
     p = sorted(PK[k] for k in e["pkgs"])
     score = (c.get("scoring") or {}).get("imdbScore")
@@ -139,6 +151,7 @@ for e in cat:
     i = matches.get(n["id"])
     if i is not None:
         r = dict(db[i])
+        r["t"] = clean(r["t"])
         r.pop("k", None); r.pop("kp", None)
         if n["id"] in TOP: r["k"] = TOP[n["id"]]
         if kp(n["id"]): r["kp"] = kp(n["id"])
@@ -165,8 +178,8 @@ for e in cat:
         y = c.get("originalReleaseYear")
         if not y or y < 1940 or y > YEAR_MAX:
             continue
-        row = {"t": c["title"]}
-        if ot and norm(ot) != norm(c["title"]):
+        row = {"t": clean(c["title"])}
+        if ot and norm(ot) != norm(clean(c["title"])):
             row["ot"] = ot
         row["y"] = y
         if score is not None: row["r"] = score
