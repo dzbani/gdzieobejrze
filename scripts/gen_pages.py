@@ -7,6 +7,7 @@ i zapisuje pełny sitemap.xml. Uruchamiać po scripts/refresh.py.
 """
 import json, re, os, sys, html, datetime, shutil
 import catalog
+import title_pages
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, "index.html")
@@ -130,7 +131,7 @@ def top_nav():
     return (f'<nav class="topnav" aria-label="Platformy">{items}'
             '<a href="/nowosci/">Nowości</a><a href="/najlepsze-filmy/">Najlepsze filmy</a><a href="/najlepsze-seriale/">Najlepsze seriale</a></nav>')
 
-def item_li(r, rank=None, show_plats=True):
+def item_li(r, rank=None, show_plats=True, own=False):
     t = e(r["t"])
     meta = []
     if r.get("g"): meta.append(e(", ".join(r["g"][:3])))
@@ -157,12 +158,15 @@ def item_li(r, rank=None, show_plats=True):
         pill = '<span class="yr">—</span>'
     rk = f'<span class="rk">{rank}.</span>' if rank else '<span class="rk"></span>'
     meta_html = f'<div class="meta">{" · ".join(meta)}</div>' if meta else ""
-    return (f'<li>{rk}<div class="ib"><a class="ti" href="{e(fw_url(r))}" target="_blank" rel="noopener nofollow">{t}</a>'
+    page_path = OWN.get(title_pages.own_key(r)) if own else None
+    link = (f'<a class="ti" href="{page_path}">{t}</a>' if page_path
+            else f'<a class="ti" href="{e(fw_url(r))}" target="_blank" rel="noopener nofollow">{t}</a>')
+    return (f'<li>{rk}<div class="ib">{link}'
             f'<span class="yr">{r.get("y") or ""}</span>{badge}{meta_html}{tags}</div>{pill}</li>')
 
-def section(title, note, rows, numbered=True, show_plats=True, sid=None):
+def section(title, note, rows, numbered=True, show_plats=True, sid=None, own=False):
     if not rows: return ""
-    lis = "".join(item_li(r, (r.get("_rk") or i + 1) if numbered else None, show_plats) for i, r in enumerate(rows))
+    lis = "".join(item_li(r, (r.get("_rk") or i + 1) if numbered else None, show_plats, own) for i, r in enumerate(rows))
     idattr = f' id="{sid}"' if sid else ""
     note_html = f'<span class="sec-note">{e(note)}</span>' if note else ""
     return (f'<section class="sec"{idattr}><div class="sec-head"><h2>{e(title)}</h2>{note_html}</div>'
@@ -171,7 +175,7 @@ def section(title, note, rows, numbered=True, show_plats=True, sid=None):
 def chips(links):
     return '<div class="chips">' + "".join(f'<a class="chip" href="{e(h)}">{e(t)}</a>' for h, t in links) + "</div>"
 
-def page(path, title, desc, h1, intro_html, body_html, crumbs, itemlist=None):
+def page(path, title, desc, h1, intro_html, body_html, crumbs, itemlist=None, main_ld=None, footer_date=None, cta=None):
     url = f"{SITE}{path}"
     full_title = f"{title} | Gdzie Obejrzę" if len(title) <= 46 else title
     bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -183,7 +187,7 @@ def page(path, title, desc, h1, intro_html, body_html, crumbs, itemlist=None):
     if itemlist:
         page_ld["mainEntity"] = {"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": i + 1, "name": r["t"]} for i, r in enumerate(itemlist[:10])]}
-    ld.append(page_ld)
+    ld.append(main_ld or page_ld)
     crumb_html = " › ".join(
         (f'<a href="{e(h)}">{e(n)}</a>' if i < len(crumbs) - 1 else f'<span>{e(n)}</span>') for i, (n, h) in enumerate(crumbs))
     jsonld = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
@@ -225,10 +229,10 @@ def page(path, title, desc, h1, intro_html, body_html, crumbs, itemlist=None):
   <h1>{e(h1)}</h1>
   <p class="intro">{intro_html}</p>
 {body_html}
-  <p class="cta"><a class="btn" href="/">Przeszukaj całą bazę ({nf(len(DB))} tytułów) →</a></p>
+  <p class="cta"><a class="btn" href="/">{cta or f"Przeszukaj całą bazę ({nf(len(DB))} tytułów) →"}</a></p>
 </main>
 <footer>
-  <strong>Gdzie Obejrzę</strong> &mdash; niezależny, bezpłatny katalog filmów i seriali dostępnych w&nbsp;abonamencie na Netflix, Prime Video, Disney+, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. Dane z&nbsp;<a href="https://www.justwatch.com/pl" target="_blank" rel="noopener">JustWatch</a>, oceny z&nbsp;IMDb, stan na {STAN}. Rankingi TOP 10 platform pochodzą z&nbsp;<a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>, z&nbsp;<a href="https://flixpatrol.com" target="_blank" rel="noopener">FlixPatrol</a>, wprost z&nbsp;aplikacji platform albo z&nbsp;JustWatch (źródło widać przy rankingu). Strona nie jest powiązana z&nbsp;żadną z&nbsp;platform. Błędy i&nbsp;uwagi: <a href="mailto:mb@daybyday.today">mb@daybyday.today</a>.<br>
+  <strong>Gdzie Obejrzę</strong> &mdash; niezależny, bezpłatny katalog filmów i seriali dostępnych w&nbsp;abonamencie na Netflix, Prime Video, Disney+, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. Dane z&nbsp;<a href="https://www.justwatch.com/pl" target="_blank" rel="noopener">JustWatch</a>, oceny z&nbsp;IMDb{f", stan na {STAN}" if footer_date is None else footer_date}. Rankingi TOP 10 platform pochodzą z&nbsp;<a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>, z&nbsp;<a href="https://flixpatrol.com" target="_blank" rel="noopener">FlixPatrol</a>, wprost z&nbsp;aplikacji platform albo z&nbsp;JustWatch (źródło widać przy rankingu). Strona nie jest powiązana z&nbsp;żadną z&nbsp;platform. Błędy i&nbsp;uwagi: <a href="mailto:mb@daybyday.today">mb@daybyday.today</a>.<br>
   <button type="button" class="linkbtn" id="consentSettings">Zmień ustawienia statystyk</button>
   <p class="footer-copy">&copy; gdzieobejrze.pl</p>
 </footer>
@@ -273,6 +277,10 @@ def genre_list(p):
             out.append((g, slug, label, phrase, gr))
     return out
 
+# tytuły z własną stroną „gdzie obejrzeć”: listy TOP 10 linkują do niej zamiast do Filmwebu
+TITLES = title_pages.prepare(sys.modules[__name__])
+OWN = TITLES["own"]
+
 genre_pages = {}   # (platforma, slug) -> ...
 for p, ps, L in PLATS:
     films, series = plat_rows(p, "film"), plat_rows(p, "serial")
@@ -283,8 +291,8 @@ for p, ps, L in PLATS:
     bf, bs = by_rating(rated(films))[:50], by_rating(rated(series))[:50]
 
     # --- centrum platformy
-    body = (section(f"TOP 10 filmów na {p} teraz w Polsce", pop_note(p, "film"), pf, sid="top-filmy")
-            + section(f"TOP 10 seriali na {p} teraz w Polsce", pop_note(p, "serial"), psr, sid="top-seriale")
+    body = (section(f"TOP 10 filmów na {p} teraz w Polsce", pop_note(p, "film"), pf, sid="top-filmy", own=True)
+            + section(f"TOP 10 seriali na {p} teraz w Polsce", pop_note(p, "serial"), psr, sid="top-seriale", own=True)
             + section(f"Nowo dodane na {p}", "ostatnie 2 tygodnie", nw, numbered=False, sid="nowosci")
             + f'<section class="sec"><div class="sec-head"><h2>Więcej z {e(p)}</h2></div>'
               + chips([(f"/{ps}/filmy/", f"Filmy na {p}"), (f"/{ps}/seriale/", f"Seriale na {p}")]) + genre_chips + '</section>')
@@ -301,7 +309,7 @@ for p, ps, L in PLATS:
     for typ, rows, best, pop, kind_pl, kind_one in (("film", films, bf, pf, "Filmy", "film"), ("serial", series, bs, psr, "Seriale", "serial")):
         sub = "filmy" if typ == "film" else "seriale"
         if not rows: continue
-        body = (section(f"TOP 10 {sub} na {p} teraz w Polsce", pop_note(p, typ), pop, sid="top")
+        body = (section(f"TOP 10 {sub} na {p} teraz w Polsce", pop_note(p, typ), pop, sid="top", own=True)
                 + section(f"Najlepiej oceniane {sub} na {p}", f"ranking IMDb · min. {nf(MIN_VOTES)} głosów", best, sid="najlepsze")
                 + section(f"Nowo dodane {sub} na {p}", "ostatnie 2 tygodnie", newest(rows), numbered=False, sid="nowosci")
                 + f'<section class="sec"><div class="sec-head"><h2>Zobacz też</h2></div>'
@@ -359,6 +367,9 @@ if len(fresh) >= 5:
         f"Co nowego w abonamencie? {len(fresh)} filmów i seriali dodanych w ostatnich 3 tygodniach na Netflix, Prime Video, Disney+, HBO Max, Canal+ i SkyShowtime. Stan na {STAN}.",
         "Nowości w abonamencie: co dodano w ostatnich tygodniach", intro, body, [HOME, ("Nowości", "/nowosci/")], itemlist=fresh)
 
+# --- strony tytułów „gdzie obejrzeć”
+LASTMOD = title_pages.build(sys.modules[__name__], TITLES)
+
 # ---------- zapis ----------
 OUT_DIRS = sorted({p.strip("/").split("/")[0] for p in pages})
 manifest_path = os.path.join(ROOT, "scripts", "generated_dirs.json")
@@ -375,7 +386,7 @@ json.dump(OUT_DIRS, open(manifest_path, "w", encoding="utf-8", newline=""), ensu
 urls = [("/", "daily")] + [(p, "daily") for p in sorted(pages)]
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for p, cf in urls:
-    sm.append(f"  <url>\n    <loc>{SITE}{p}</loc>\n    <lastmod>{TODAY}</lastmod>\n    <changefreq>{cf}</changefreq>\n  </url>")
+    sm.append(f"  <url>\n    <loc>{SITE}{p}</loc>\n    <lastmod>{LASTMOD.get(p, TODAY)}</lastmod>\n    <changefreq>{cf}</changefreq>\n  </url>")
 sm.append("</urlset>\n")
 open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8", newline="").write("\n".join(sm))
 
@@ -391,22 +402,35 @@ def nav_html():
     out.append('<div><h3>Rankingi</h3><ul><li><a href="/najlepsze-filmy/">Najlepsze filmy</a></li>'
                '<li><a href="/najlepsze-seriale/">Najlepsze seriale</a></li>')
     if "/nowosci/" in pages: out.append('<li><a href="/nowosci/">Nowości w abonamencie</a></li>')
+    if "/gdzie-obejrzec/" in pages: out.append('<li><a href="/gdzie-obejrzec/">Gdzie obejrzeć: premiery</a></li>')
     out.append("</ul></div></div>")
     ns = []
     for typ, lab in (("film", "Filmy"), ("serial", "Seriale")):
         top = sorted([r for r in DB if r.get("k") and r["typ"] == typ], key=lambda r: r["k"])[:10]
         if top:
-            ns.append(f"<h3>TOP 10 w Polsce: {lab.lower()}</h3><ol>" + "".join(f"<li>{e(r['t'])} ({r.get('y')}) — {e(', '.join(r['p']))}</li>" for r in top) + "</ol>")
+            items = []
+            for r in top:
+                path = OWN.get(title_pages.own_key(r))
+                name = f'<a href="{path}">{e(r["t"])}</a>' if path else e(r["t"])
+                items.append(f"<li>{name} ({r.get('y')}) — {e(', '.join(r['p']))}</li>")
+            ns.append(f"<h3>TOP 10 w Polsce: {lab.lower()}</h3><ol>" + "".join(items) + "</ol>")
     out.append("<noscript>" + "".join(ns) + "</noscript>")
     return "".join(out)
 
 NAV_RE = re.compile(r"<!--NAV-START-->.*?<!--NAV-END-->", re.S)
-if NAV_RE.search(src):
-    new_src = NAV_RE.sub(lambda _: "<!--NAV-START-->" + nav_html() + "<!--NAV-END-->", src, count=1)
-    if new_src != src:
-        open(INDEX, "w", encoding="utf-8", newline="").write(new_src)
-        print("index.html: odświeżono nawigację katalogu")
+TITLES_RE = re.compile(r'(<script type="application/json" id="titles">).*?(</script>)', re.S)
+new_src = src
+if NAV_RE.search(new_src):
+    new_src = NAV_RE.sub(lambda _: "<!--NAV-START-->" + nav_html() + "<!--NAV-END-->", new_src, count=1)
 else:
     print("UWAGA: brak znaczników NAV-START/NAV-END w index.html")
+# mapa własnych stron tytułów dla linków rysowanych przez JavaScript
+own_json = json.dumps(OWN, ensure_ascii=False, separators=(",", ":"), sort_keys=True).replace("</", "<\\/")
+new_src, found = TITLES_RE.subn(lambda m: m.group(1) + own_json + m.group(2), new_src, count=1)
+if not found:
+    print("UWAGA: brak bloku id=titles w index.html")
+if new_src != src:
+    open(INDEX, "w", encoding="utf-8", newline="").write(new_src)
+    print("index.html: odświeżono nawigację katalogu i linki do stron tytułów")
 
 print(f"wygenerowano stron: {len(pages)}; katalogi: {', '.join(OUT_DIRS)}")

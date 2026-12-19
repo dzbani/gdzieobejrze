@@ -90,3 +90,18 @@ footer .linkbtn{font:inherit;color:inherit;background:none;border:0;padding:0;te
   .list li{padding:9px 10px;gap:8px}
   .rk{flex-basis:1.6em}
 }
+/* strony „gdzie obejrzeć [tytuł]” */
+.watch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.watch .tag{font-size:.85rem;padding:11px 18px}
+.watch .fw{color:var(--ink);border:1.5px solid var(--line);background:var(--panel)}
+.watch .fw:hover{border-color:var(--accent);color:var(--accent)}
+.facts{display:grid;grid-template-columns:minmax(8em,max-content) 1fr;gap:0;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.facts dt,.facts dd{margin:0;padding:8px 14px;border-top:1px solid var(--line);font-size:.88rem}
+.facts dt{color:var(--ink-dim)}
+.facts dt:first-of-type,.facts dd:first-of-type{border-top:0}
+.hist{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.hist li{padding:10px 14px;border-top:1px solid var(--line);font-size:.88rem}
+.hist li:first-child{border-top:0}
+.hist span{display:block;color:var(--ink-dim);font-size:.78rem}
+.ext,.updated{font-size:.78rem;color:var(--ink-dim)}
+@media (max-width:560px){.facts{grid-template-columns:1fr}.facts dd{border-top:0;padding-top:0}}

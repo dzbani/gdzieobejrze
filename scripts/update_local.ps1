@@ -69,7 +69,7 @@ try {
         Invoke-Step "strony katalogu (SEO)" { python scripts/gen_pages.py }
     }
     if (Test-Path scripts/generated_dirs.json) { $genDirs = @(Get-Content scripts/generated_dirs.json -Raw | ConvertFrom-Json) }
-    $paths = @("index.html", "data.json", "sitemap.xml", "scripts/generated_dirs.json") + $genDirs
+    $paths = @("index.html", "data.json", "sitemap.xml", "scripts/generated_dirs.json", "scripts/title_pages.json") + $genDirs
     if (-not $dbChanged) {
         # commit z wcześniejszego biegu, którego nie udało się wysłać; tylko gdy czekają same
         # automatyczne aktualizacje — ręcznych commitów skrypt sam nie publikuje
@@ -127,7 +127,7 @@ catch {
     Write-Log ("Powiadomienie: " + (Send-UpdateNotice "BŁĄD aktualizacji bazy" $msgErr))
     # przywróć pliki, jeśli aktualizacja została przerwana w połowie — nigdy przy cudzych, niezapisanych zmianach
     if ($mayRestore) {
-        git -C $repo checkout -- index.html data.json sitemap.xml scripts/generated_dirs.json 2>$null
+        git -C $repo checkout -- index.html data.json sitemap.xml scripts/generated_dirs.json scripts/title_pages.json 2>$null
         # lista katalogów czytana tu na nowo: błąd mógł wystąpić przed jej wczytaniem
         $listFile = Join-Path $repo "scripts\generated_dirs.json"
         if (Test-Path $listFile) { $genDirs = @(Get-Content $listFile -Raw | ConvertFrom-Json) }
