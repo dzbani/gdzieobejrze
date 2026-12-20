@@ -1224,7 +1224,7 @@ function applySearchMode(){
   if(entering && window.innerWidth <= 640) window.scrollTo({top:0, behavior:"instant"});
 }
 
-const CHUNK = 100;
+const CHUNK = window.matchMedia("(max-width:640px)").matches ? 50 : 100;
 let filtered = [], shown = 0;
 const tbodyEl = document.getElementById("tbody");
 let page = 0;
