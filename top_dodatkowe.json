@@ -183,5 +183,47 @@
       "dnp"
     ],
     "data": "2026-12-14"
+  },
+  {
+    "node": {
+      "id": "ts490354",
+      "objectType": "SHOW",
+      "objectId": 490354,
+      "content": {
+        "title": "Frisco King",
+        "originalTitle": "Frisco King",
+        "originalReleaseYear": 2026,
+        "runtime": 41,
+        "genres": [
+          {
+            "shortName": "cmy",
+            "translation": "Komedia"
+          },
+          {
+            "shortName": "crm",
+            "translation": "Kryminał"
+          },
+          {
+            "shortName": "drm",
+            "translation": "Dramat"
+          }
+        ],
+        "externalIds": {
+          "imdbId": "tt37196475"
+        },
+        "scoring": {
+          "imdbScore": 7.3,
+          "imdbVotes": 632
+        },
+        "productionCountries": [
+          "US"
+        ]
+      },
+      "offers": []
+    },
+    "pkgs": [
+      "sst"
+    ],
+    "data": "2026-12-21"
   }
 ]
