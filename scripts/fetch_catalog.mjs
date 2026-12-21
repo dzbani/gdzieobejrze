@@ -58,6 +58,7 @@ const Q = `query Q($country: Country!, $language: Language!, $first: Int!, $afte
         externalIds { imdbId }
         scoring { imdbScore imdbVotes }
         productionCountries
+        credits { role name }
       }
       offers(country: $country, platform: WEB, filter: { monetizationTypes: [FLATRATE] }) {
         standardWebURL package { shortName }
@@ -99,6 +100,12 @@ for (const pkg of Object.keys(PKGS)) {
     await sleep(200);
   }
   console.log(pkg, PKGS[pkg], "pobrano wpisów:", pkgTotal, "unikalnych dotąd:", Object.keys(out).length);
+}
+// do wyszukiwarki starczą 3 osoby reżyserujące i pierwsza dziesiątka obsady (scripts/people.py)
+for (const e of Object.values(out)) {
+  const seen = new Set(), left = { DIRECTOR: 3, ACTOR: 10 };
+  e.node.content.credits = (e.node.content.credits || []).filter((p) =>
+    !seen.has(p.role + p.name) && seen.add(p.role + p.name) && left[p.role]-- > 0);
 }
 fs.writeFileSync(path.join(DATA_DIR, "catalog.json"), JSON.stringify(Object.values(out)));
 console.log("zapisano", Object.keys(out).length, "tytułów; niezgodności:", mismatches);

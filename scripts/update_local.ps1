@@ -63,13 +63,13 @@ try {
     $summary = "Tytułów: $(& $num '^było: \d+ -> jest: (\d+)') · nowe: $(& $num '^nowe: (\d+)') · usunięte: $(& $num '^usunięte: (\d+)') · zmiany platform: $(& $num '^zmiany platform: (\d+)') · zmiany ocen: $(& $num '^zmiany ocen: (\d+)')"
     $newTitles = [regex]::Match($o, '^nowe: \d+ \[(.*)\]\s*$', "Multiline").Groups[1].Value
 
-    git diff --quiet -- index.html sitemap.xml data.json
+    git diff --quiet -- index.html sitemap.xml data.json people.json
     $dbChanged = ($LASTEXITCODE -ne 0)
     if ($dbChanged) {
         Invoke-Step "strony katalogu (SEO)" { python scripts/gen_pages.py }
     }
     if (Test-Path scripts/generated_dirs.json) { $genDirs = @(Get-Content scripts/generated_dirs.json -Raw | ConvertFrom-Json) }
-    $paths = @("index.html", "data.json", "sitemap.xml", "scripts/generated_dirs.json", "scripts/title_pages.json") + $genDirs
+    $paths = @("index.html", "data.json", "people.json", "sitemap.xml", "scripts/generated_dirs.json", "scripts/title_pages.json") + $genDirs
     if (-not $dbChanged) {
         # commit z wcześniejszego biegu, którego nie udało się wysłać; tylko gdy czekają same
         # automatyczne aktualizacje — ręcznych commitów skrypt sam nie publikuje
@@ -127,7 +127,7 @@ catch {
     Write-Log ("Powiadomienie: " + (Send-UpdateNotice "BŁĄD aktualizacji bazy" $msgErr))
     # przywróć pliki, jeśli aktualizacja została przerwana w połowie — nigdy przy cudzych, niezapisanych zmianach
     if ($mayRestore) {
-        git -C $repo checkout -- index.html data.json sitemap.xml scripts/generated_dirs.json scripts/title_pages.json 2>$null
+        git -C $repo checkout -- index.html data.json people.json sitemap.xml scripts/generated_dirs.json scripts/title_pages.json 2>$null
         # lista katalogów czytana tu na nowo: błąd mógł wystąpić przed jej wczytaniem
         $listFile = Join-Path $repo "scripts\generated_dirs.json"
         if (Test-Path $listFile) { $genDirs = @(Get-Content $listFile -Raw | ConvertFrom-Json) }

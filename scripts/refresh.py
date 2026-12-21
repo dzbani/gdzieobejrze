@@ -5,7 +5,7 @@ JustWatch nie zna (ot, fw, a). Ustawia datę „Stan bazy” w nagłówku.
 Kończy się błędem (kod 1) i niczego nie zapisuje, gdy wynik wygląda podejrzanie.
 """
 import json, re, unicodedata, collections, datetime, os, sys
-import catalog, fill_fw
+import catalog, fill_fw, people
 
 TODAY_D = datetime.date.today()
 TODAY = TODAY_D.isoformat()
@@ -139,6 +139,7 @@ def country(codes):
     return " / ".join(out)
 
 new_db, added, plat, rat = [], [], [], 0
+credits = []  # obsada wierszy new_db, w tej samej kolejności
 for e in cat:
     n = e["node"]; c = n["content"]
     if placeholder(c["title"]): continue
@@ -173,7 +174,7 @@ for e in cat:
                 nr[k] = v
                 if k == "t": nr["ot"] = ot
             r = nr
-        new_db.append(r)
+        new_db.append(r); credits.append(c.get("credits"))
     else:
         y = c.get("originalReleaseYear")
         if not y or y < 1940 or y > YEAR_MAX:
@@ -198,7 +199,7 @@ for e in cat:
         row["a"] = TODAY
         if n["id"] in TOP: row["k"] = TOP[n["id"]]
         if kp(n["id"]): row["kp"] = kp(n["id"])
-        new_db.append(row); added.append(row)
+        new_db.append(row); added.append(row); credits.append(c.get("credits"))
 
 removed = [db[i] for i in range(len(db)) if i not in used]
 
@@ -326,6 +327,7 @@ if problems:
 
 fill_fw.fill(new_db)  # numery Filmwebu dla bezpośrednich linków; błąd sieci niczego nie przerywa
 html = catalog.write_db(new_db, html)
+people.write(zip(new_db, credits))  # reżyserzy i obsada dla wyszukiwarki
 html = re.sub(r'(<script type="application/json" id="topsrc">).*?(</script>)', lambda mm: mm.group(1) + json.dumps(TOPSRC, ensure_ascii=False, separators=(",", ":")) + mm.group(2), html, count=1, flags=re.S)
 stan = f"Stan bazy: {TODAY_D.day} {MONTHS[TODAY_D.month - 1]} {TODAY_D.year}"
 html, nk = re.subn(r"Stan bazy: \d{1,2} \S+ \d{4}", stan, html)

@@ -513,6 +513,7 @@
     text-decoration-thickness:2px;
     text-underline-offset:3px;
   }
+  .who-line{font-size:.75rem;margin-top:2px;color:var(--ink-dim)}
   .genre-line{
     font-size:.72rem;
     font-weight:500;
@@ -804,7 +805,7 @@
   </header>
 
   <div class="searchbar">
-    <input id="search" type="search" placeholder="Wpisz film lub serial, np. Diuna…" autocomplete="off" aria-label="Szukaj tytułu (polskiego lub oryginalnego)">
+    <input id="search" type="search" placeholder="Tytuł, aktor lub reżyser, np. Diuna…" autocomplete="off" aria-label="Szukaj po tytule (polskim lub oryginalnym), aktorze lub reżyserze">
     <button class="btn-random" id="randomBtn" type="button">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.2"></circle><circle cx="15.5" cy="15.5" r="1.2"></circle><circle cx="15.5" cy="8.5" r="1.2"></circle><circle cx="8.5" cy="15.5" r="1.2"></circle></svg>
       Wylosuj coś do obejrzenia
@@ -1056,6 +1057,7 @@ document.getElementById("ratedOnly").addEventListener("click", (e)=>{
 });
 
 let searchTimer;
+document.getElementById("search").addEventListener("focus", loadPeople, {once:true});
 document.getElementById("search").addEventListener("input", (e)=>{
   const v = fold(e.target.value.trim());
   clearTimeout(searchTimer);
@@ -1082,7 +1084,7 @@ document.querySelectorAll("thead th[data-key]").forEach(th=>{
 });
 
 function matches(row){
-  if(state.q && !(similar ? similar.has(row) : row._s.includes(state.q))) return false;
+  if(state.q && !(similar ? similar.has(row) : row._s.includes(state.q) || who.has(row))) return false;
   if(state.plats.size && !row.p.some(p=>state.plats.has(p))) return false;
   if(state.dec !== "all" && row.d !== state.dec) return false;
   if(state.ratedOnly && (row.r===null || row.r===undefined)) return false;
@@ -1133,7 +1135,7 @@ function cmp(a,b){
 function byRelevance(){ return !!state.q && !state.sortManual; }
 function relevance(row){
   const q = state.q;
-  let best = 9;
+  let best = who.has(row) ? who.get(row).tier : 9;
   const names = row._s.includes("-") ? [row._t, row._o, row._t.replace(/-/g,""), row._o.replace(/-/g,"")] : [row._t, row._o];
   for(const s of names){
     const i = s.indexOf(q);
@@ -1197,6 +1199,57 @@ function findSimilar(q){
     else found = new Map([...found].filter(([r])=>hits.has(r)).map(([r,d])=>[r, d + hits.get(r)]));
   });
   return found && found.size ? found : null;
+}
+// aktorzy i reżyserzy: people.json doczytuje się dopiero, gdy ktoś zaczyna szukać
+let people = null, peopleState = "", nameIndex = null, who = new Map();
+function loadPeople(){
+  if(peopleState === "ready" || peopleState === "loading") return;
+  peopleState = "loading";
+  fetch("/people.json?v=" + HOME.v)
+    .then(res=>{ if(!res.ok) throw new Error(res.status); return res.json(); })
+    .then(json=>{ people = json; peopleState = "ready"; similarFor = null; if(state.q) render(); })
+    .catch(()=>{ peopleState = "failed"; if(state.q) render(); });
+}
+function buildNameIndex(){
+  nameIndex = new Map();
+  DATA.forEach(r=>{
+    const entry = people[r.imdb || `${r.typ}|${r.y}|${r.t}`];
+    if(!entry) return;
+    entry.forEach((names, role)=>names.forEach(name=>{
+      let n = nameIndex.get(name);
+      if(!n){ n = {words: wordsOf(fold(name)), rows: []}; nameIndex.set(name, n); }
+      n.rows.push([r, role]);
+    }));
+  });
+}
+// jedno słowo musi być całym nazwiskiem („nolan”), przy kilku ostatnie może być niedopisane („tom han”)
+function findPeople(q){
+  const found = new Map();
+  const asked = wordsOf(q);
+  if(!people || !asked.length || q.length < 4) return found;
+  if(!nameIndex) buildNameIndex();
+  nameIndex.forEach((n, name)=>{
+    const w = n.words;
+    const hit = asked.length === 1
+      ? w.length > 1 && w[w.length-1] === asked[0]
+      : asked.every((a, i)=> i === asked.length - 1 ? w.some(x=>x.startsWith(a)) : w.includes(a));
+    if(!hit) return;
+    n.rows.forEach(([r, role])=>{
+      const tier = 6; // po tytułach; reżyseria i obsada razem, od najpopularniejszych
+      let m = found.get(r);
+      if(!m) found.set(r, m = {tier, names: [[], []]});
+      if(m.names[role].length < 2) m.names[role].push(name);
+    });
+  });
+  return found;
+}
+function whoLine(row){
+  const m = state.q && who.get(row);
+  if(!m) return "";
+  const parts = [];
+  if(m.names[0].length) parts.push("reżyseria: " + m.names[0].join(", "));
+  if(m.names[1].length) parts.push("w obsadzie: " + m.names[1].join(", "));
+  return `<div class="who-line">${parts.join(" · ").replace(/</g,"&lt;")}</div>`;
 }
 function sortRows(rows){
   if(!byRelevance()) return rows.sort(cmp);
@@ -1271,7 +1324,7 @@ function rowHtml(row){
   const typeBadge = row.typ === "serial" ? `<span class="type-badge">serial</span>` : "";
   const genreLine = (row.g && row.g.length) ? `<div class="genre-line" title="${row.g.join(", ")}">${row.g.slice(0,2).join(", ")}</div>` : "";
   return `<tr>
-      <td class="title"><a ${titleLink(row)}>${row.t}</a>${typeBadge}${genreLine}</td>
+      <td class="title"><a ${titleLink(row)}>${row.t}</a>${typeBadge}${genreLine}${whoLine(row)}</td>
       <td class="num country-cell ${row.c?'has-val':'unknown'}">${row.c ?? 'nieznany'}</td>
       <td class="num ${row.y?'has-val':''}">${row.y ?? '—'}</td>
       <td class="num ${row.rt?'has-val':''}">${row.rt ? row.rt + ' min' : '—'}</td>
@@ -1334,7 +1387,12 @@ function render(){
     clearBtn.hidden = !hasActiveFilters();
     return;
   }
-  if(state.q !== similarFor){ similarFor = state.q; similar = state.q ? findSimilar(state.q) : null; }
+  if(state.q) loadPeople();
+  if(state.q !== similarFor){
+    similarFor = state.q;
+    who = state.q ? findPeople(state.q) : new Map();
+    similar = state.q && !who.size ? findSimilar(state.q) : null;
+  }
   filtered = sortRows(DATA.filter(matches));
   page = 0;
   showPage();
@@ -1354,13 +1412,14 @@ function renderEmpty(){
   const phrase = document.getElementById("search").value.trim();
   const others = state.plats.size || state.dec !== "all" || state.ratedOnly || state.typ !== "all" || state.country !== "all" || state.genre !== "all";
   if(!phrase){ box.textContent = "Brak wyników dla tych filtrów."; return; }
+  if(peopleState === "loading"){ box.textContent = "Szukam też wśród aktorów i reżyserów…"; return; }
   if(others){ box.textContent = `Brak „${phrase}” przy włączonych filtrach. Wyczyść filtry, żeby przeszukać całą bazę.`; return; }
   const link = document.createElement("a");
   link.href = "https://www.filmweb.pl/search?query=" + encodeURIComponent(phrase);
   link.target = "_blank";
   link.rel = "noopener";
   link.textContent = "Sprawdź ten tytuł w Filmwebie";
-  box.replaceChildren(`Nie znaleźliśmy „${phrase}” w abonamencie na Netflix, Prime Video, Disney+, HBO Max, Canal+ ani SkyShowtime. Spróbuj tytułu oryginalnego. `, link);
+  box.replaceChildren(`Nie znaleźliśmy „${phrase}” w abonamencie na Netflix, Prime Video, Disney+, HBO Max, Canal+ ani SkyShowtime. Spróbuj tytułu oryginalnego albo pełnego imienia i nazwiska. `, link);
 }
 
 const clearBtn = document.getElementById("clearFilters");
