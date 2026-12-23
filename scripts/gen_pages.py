@@ -326,7 +326,7 @@ for p, ps, L in PLATS:
     # --- gatunki
     for g, slug, label, phrase, gr in gl:
         top = by_rating(rated(gr, 2000) if len(rated(gr, 2000)) >= 15 else gr)[:50]
-        others = [(f"/{ps}/{s2}/", l2) for g2, s2, l2, ph2, gr2 in gl if s2 != slug][:8]
+        others = [(f"/{ps}/{s2}/", l2) for g2, s2, l2, ph2, gr2 in gl if s2 != slug]  # wszystkie: każdy gatunek ma tyle samo linków
         body = (section(f"{label} na {p}: najlepiej oceniane", "ranking IMDb", top, sid="najlepsze")
                 + f'<section class="sec"><div class="sec-head"><h2>Zobacz też</h2></div>'
                   + chips([(f"/{ps}/", f"{p} – centrum"), (f"/{ps}/filmy/", f"Filmy na {p}"), (f"/{ps}/seriale/", f"Seriale na {p}")] + others) + '</section>')
