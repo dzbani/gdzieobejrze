@@ -10,6 +10,7 @@ import datetime, json, os, re, time, urllib.parse, urllib.request
 import catalog
 
 CACHE = os.path.join(os.environ.get("DATA_DIR") or os.path.join(catalog.ROOT, ".cache"), "filmweb.json")
+REJECTED = os.path.join(catalog.ROOT, "fw_odrzucone.json")
 BATCH = 200
 RETRY_DAYS = 30
 PAUSE = 5
@@ -63,10 +64,16 @@ def fill(rows, budget=60):
             # kilka różnych numerów = niepewne dopasowanie, zostaje wyszukiwarka
             one = next(iter(ids)) if len(ids) == 1 else None
             cache[i] = {"fw": one if one and one.isdigit() else None, "d": today.isoformat()}
+    # numery sprawdzone w Filmwebie i uznane za błędne (prowadziły do innego tytułu)
+    try:
+        with open(REJECTED, encoding="utf-8") as f:
+            rejected = json.load(f)
+    except (OSError, ValueError):
+        rejected = {}
     added = 0
     for r in missing:
         hit = cache.get(r["imdb"], {}).get("fw")
-        if hit:
+        if hit and hit not in rejected.get(r["imdb"], []):
             r["fw"] = hit
             added += 1
     try:
