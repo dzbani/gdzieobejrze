@@ -32,7 +32,7 @@ a{color:inherit}
 .top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px 0 10px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Oswald",sans-serif;font-weight:600;line-height:1.05;font-size:1.15rem;text-transform:uppercase;letter-spacing:.02em}
 .logo-icon{width:34px;height:42px}
-.find{display:flex;gap:6px;flex:1 1 240px;max-width:420px}
+.find{display:flex;gap:6px;flex:1 1 350px;max-width:420px;min-width:0}
 .find input{flex:1;min-width:0;font:inherit;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink)}
 .find button{font:inherit;font-weight:600;padding:8px 16px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
 .topnav{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 12px;border-bottom:1px solid var(--line)}
