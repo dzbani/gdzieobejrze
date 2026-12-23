@@ -1222,7 +1222,8 @@ function buildNameIndex(){
     }));
   });
 }
-// jedno słowo musi być całym nazwiskiem („nolan”), przy kilku ostatnie może być niedopisane („tom han”)
+// jedno słowo musi być całym nazwiskiem („nolan”) albo jednowyrazowym pseudonimem („zendaya”),
+// przy kilku ostatnie może być niedopisane („tom han”)
 function findPeople(q){
   const found = new Map();
   const asked = wordsOf(q);
@@ -1231,7 +1232,7 @@ function findPeople(q){
   nameIndex.forEach((n, name)=>{
     const w = n.words;
     const hit = asked.length === 1
-      ? w.length > 1 && w[w.length-1] === asked[0]
+      ? w[w.length-1] === asked[0]
       : asked.every((a, i)=> i === asked.length - 1 ? w.some(x=>x.startsWith(a)) : w.includes(a));
     if(!hit) return;
     n.rows.forEach(([r, role])=>{
