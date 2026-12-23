@@ -151,7 +151,7 @@
     margin:0 0 6px;
   }
   .hero .sub{
-    max-width:34ch;
+    max-width:20.2rem; /* nie w „ch”: ch zależy od czcionki i opis przełamywałby się po jej wczytaniu */
     font-size:.92rem;
     color:var(--ink-dim);
     line-height:1.5;
@@ -335,8 +335,14 @@
     padding-bottom:6px;
     scrollbar-width:thin;
     scrollbar-color:var(--line) transparent;
+    min-height:162px; /* miejsce na karty, zanim wstawi je skrypt */
   }
+  /* zaślepki: trzymają układ strony głównej, dopóki skrypt nie wstawi treści */
+  .ph{pointer-events:none}
+  .plat-tile.ph .pt-num,.plat-tile.ph .pt-sub,.top-list li.ph>*,.ph-hide{visibility:hidden}
   .sec-note a{color:var(--accent)}
+  /* na wąskim ekranie link i tak spada do nowej linii; na stałe, żeby nie przeskakiwał z czcionką */
+  @media (max-width:460px){ #newsNote a{display:block} }
   .news-card.news-more{justify-content:center;align-items:center;text-align:center;font-weight:700;color:var(--accent);text-decoration:none}
   .news-card{
     flex:0 0 210px;
@@ -692,6 +698,7 @@
       overflow-x:auto;
       padding-bottom:4px;
     }
+    .news-row{min-height:148px}
     .news-card{flex-basis:72%}
     .top-list{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none}
     #ratedOnly{align-self:flex-start;flex:0 0 auto}
@@ -816,17 +823,35 @@
   <div class="home" id="home">
     <section class="home-sec">
       <div class="sec-head"><h2>Platformy</h2><span class="sec-note">kliknij, żeby zobaczyć tylko tę platformę</span></div>
-      <div class="plat-tiles" id="platTiles"></div>
+      <div class="plat-tiles" id="platTiles">
+        <button type="button" class="plat-tile ph" style="--pc:var(--tag-nfx)" disabled aria-hidden="true"><span class="pt-name">Netflix</span><span class="pt-num">0</span><span class="pt-sub">filmy 0000 · seriale 0000</span></button>
+        <button type="button" class="plat-tile ph" style="--pc:var(--tag-amz)" disabled aria-hidden="true"><span class="pt-name">Prime Video</span><span class="pt-num">0</span><span class="pt-sub">filmy 0000 · seriale 0000</span></button>
+        <button type="button" class="plat-tile ph" style="--pc:var(--tag-dsn)" disabled aria-hidden="true"><span class="pt-name">Disney+</span><span class="pt-num">0</span><span class="pt-sub">filmy 0000 · seriale 0000</span></button>
+        <button type="button" class="plat-tile ph" style="--pc:var(--tag-hbo)" disabled aria-hidden="true"><span class="pt-name">HBO Max</span><span class="pt-num">0</span><span class="pt-sub">filmy 0000 · seriale 0000</span></button>
+        <button type="button" class="plat-tile ph" style="--pc:var(--tag-cnp)" disabled aria-hidden="true"><span class="pt-name">Canal+</span><span class="pt-num">0</span><span class="pt-sub">filmy 0000 · seriale 0000</span></button>
+        <button type="button" class="plat-tile ph" style="--pc:var(--tag-sst)" disabled aria-hidden="true"><span class="pt-name">SkyShowtime</span><span class="pt-num">0</span><span class="pt-sub">filmy 0000 · seriale 0000</span></button>
+      </div>
     </section>
     <section class="home-sec" id="newsSec">
-      <div class="sec-head"><h2>Nowości w katalogu</h2><span class="sec-note" id="newsNote"></span></div>
+      <div class="sec-head"><h2>Nowości w katalogu</h2><span class="sec-note" id="newsNote"><span class="ph-hide">000 tytułów dodanych w ostatnim tygodniu · <a href="/nowosci/">zobacz wszystkie</a></span></span></div>
       <div class="news-row" id="newsRow"></div>
     </section>
     <section class="home-sec">
       <div class="sec-head"><h2>TOP 10 w Polsce</h2><span class="sec-note" id="topNote">najpopularniejsze teraz wg JustWatch</span></div>
       <div class="top-box">
-        <div class="top-tabs" id="topTabs"></div>
-        <ol class="top-list" id="topList"></ol>
+        <div class="top-tabs" id="topTabs"><button type="button" class="chip ph" disabled aria-hidden="true">Filmy</button><button type="button" class="chip ph" disabled aria-hidden="true">Seriale</button></div>
+        <ol class="top-list" id="topList">
+          <li class="ph" aria-hidden="true"><span class="rank">1.</span><span style="min-width:0"><a class="tl-title">&nbsp;</a><div class="tags tl-tags"><a class="tag tag-link">&nbsp;</a></div></span><span class="rating-pill">0.0</span></li>
+          <li class="ph" aria-hidden="true"><span class="rank">2.</span><span style="min-width:0"><a class="tl-title">&nbsp;</a><div class="tags tl-tags"><a class="tag tag-link">&nbsp;</a></div></span><span class="rating-pill">0.0</span></li>
+          <li class="ph" aria-hidden="true"><span class="rank">3.</span><span style="min-width:0"><a class="tl-title">&nbsp;</a><div class="tags tl-tags"><a class="tag tag-link">&nbsp;</a></div></span><span class="rating-pill">0.0</span></li>
+          <li class="ph" aria-hidden="true"><span class="rank">4.</span><span style="min-width:0"><a class="tl-title">&nbsp;</a><div class="tags tl-tags"><a class="tag tag-link">&nbsp;</a></div></span><span class="rating-pill">0.0</span></li>
+          <li class="ph" aria-hidden="true"><span class="rank">5.</span><span style="min-width:0"><a class="tl-title">&nbsp;</a><div class="tags tl-tags"><a class="tag tag-link">&nbsp;</a></div></span><span class="rating-pill">0.0</span></li>
+          <li class="ph" aria-hidden="true"><span class="rank">6.</span><span style="min-width:0"><a class="tl-title">&nbsp;</a><div class="tags tl-tags"><a class="tag tag-link">&nbsp;</a></div></span><span class="rating-pill">0.0</span></li>
+          <li class="ph" aria-hidden="true"><span class="rank">7.</span><span style="min-width:0"><a class="tl-title">&nbsp;</a><div class="tags tl-tags"><a class="tag tag-link">&nbsp;</a></div></span><span class="rating-pill">0.0</span></li>
+          <li class="ph" aria-hidden="true"><span class="rank">8.</span><span style="min-width:0"><a class="tl-title">&nbsp;</a><div class="tags tl-tags"><a class="tag tag-link">&nbsp;</a></div></span><span class="rating-pill">0.0</span></li>
+          <li class="ph" aria-hidden="true"><span class="rank">9.</span><span style="min-width:0"><a class="tl-title">&nbsp;</a><div class="tags tl-tags"><a class="tag tag-link">&nbsp;</a></div></span><span class="rating-pill">0.0</span></li>
+          <li class="ph" aria-hidden="true"><span class="rank">10.</span><span style="min-width:0"><a class="tl-title">&nbsp;</a><div class="tags tl-tags"><a class="tag tag-link">&nbsp;</a></div></span><span class="rating-pill">0.0</span></li>
+        </ol>
       </div>
     </section>
     <div class="sec-head list-head"><h2>Wszystkie tytuły</h2></div>
@@ -1456,6 +1481,7 @@ const PLAT_COLOR = {"Netflix":"var(--tag-nfx)","Prime Video":"var(--tag-amz)","D
 const nf = new Intl.NumberFormat("pl-PL");
 (function initPlatTiles(){
   const box = document.getElementById("platTiles");
+  box.textContent = "";
   platOrder.forEach(p=>{
     const [all, ser] = HOME.plats[p] || [0, 0];
     const b = document.createElement("button");
@@ -1560,6 +1586,7 @@ function renderPlatTop(){
     const top = DATA.filter(r=>r.k && r.typ===typ).sort((a,b)=>a.k-b.k).slice(0,10);
     list.innerHTML = top.map((r,i)=>topItemHtml(r, i+1)).join("");
   }
+  tabs.textContent = "";
   KINDS.forEach(([typ,label])=>{
     const b = document.createElement("button");
     b.type = "button";
