@@ -55,6 +55,8 @@ h1{font-family:"Oswald",sans-serif;font-weight:600;font-size:1.9rem;line-height:
 .ib{flex:1;min-width:0}
 .ti{font-weight:600;text-decoration:none}
 .ti:hover{text-decoration:underline}
+/* tytuł prowadzący poza serwis (do Filmwebu, nowa karta) ma znaczek ↗; tytuły z własną stroną go nie mają */
+.ti[target="_blank"]::after{content:"\00a0↗";content:"\00a0↗" / "(Filmweb, nowa karta)";display:inline-block;font-size:.8em;font-weight:400;color:var(--ink-dim);text-decoration:none}
 .yr{font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--ink-dim);margin-left:8px}
 .badge{font-family:"JetBrains Mono",monospace;font-size:.58rem;font-weight:600;letter-spacing:.05em;padding:1px 6px;margin-left:8px;border-radius:4px;background:var(--bg-soft);color:var(--ink-dim);vertical-align:middle}
 .meta{font-size:.74rem;color:var(--ink-dim);margin:2px 0 6px}
@@ -86,9 +88,16 @@ footer .linkbtn{font:inherit;color:inherit;background:none;border:0;padding:0;te
 .consent .c-yes{background:var(--accent);color:var(--accent-ink)}
 .consent .c-no{background:transparent;color:var(--accent)}
 @media (max-width:560px){
-  h1{font-size:1.5rem}
+  h1{font-size:1.5rem;margin-bottom:6px}
   .list li{padding:9px 10px;gap:8px}
   .rk{flex-basis:1.6em}
+  /* pierwszy ekran na telefonie: mniej miejsca na nagłówek, żeby TOP 10 było widać bez przewijania */
+  .top{padding:12px 0 6px;gap:10px}
+  .topnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
+  .topnav::-webkit-scrollbar{display:none}
+  .topnav a{flex:0 0 auto;white-space:nowrap}
+  .crumbs{margin:12px 0 4px}
+  .intro{font-size:.88rem;line-height:1.4;margin-bottom:16px}
 }
 /* strony „gdzie obejrzeć [tytuł]” */
 .watch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
