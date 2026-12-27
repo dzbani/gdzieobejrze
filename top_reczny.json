@@ -94,30 +94,30 @@
     "film": [
       "Scary Movie",
       "Michael",
+      "Confinement",
       "Significant Other",
+      "The Infernal Machine",
       "Savage House",
       "Session 9",
+      "This Is Christmas",
       "Passenger",
-      "Fit for Christmas",
-      "The Super Mario Galaxy Movie",
-      "American Refugee",
-      "King Ivory"
+      "Fit for Christmas"
     ],
     "serial": [
       "Genialna M.",
-      "Dexter: Resurrection",
       "Tulsa King",
+      "Dexter: Resurrection",
+      "Frisco King",
       "Sweetpea",
       "Miami Vice",
       "The F Ward",
-      "Marshals",
       "The Irrational",
-      "MobLand",
-      "Transplant"
+      "Marshals",
+      "MobLand"
     ],
-    "data_film": "2026-12-20",
+    "data_film": "2026-12-27",
     "zrodlo_film": "flixpatrol",
-    "data_serial": "2026-12-20",
+    "data_serial": "2026-12-27",
     "zrodlo_serial": "flixpatrol"
   },
   "c": {
