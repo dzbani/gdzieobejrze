@@ -137,6 +137,8 @@
     display:flex;
     align-items:flex-start;
     gap:clamp(1px,.4vw,3px);
+    width:fit-content;
+    text-decoration:none;
   }
   .logo-icon{
     flex:0 0 auto;
@@ -796,7 +798,7 @@
   <header class="hero">
     <div>
       <p class="kicker">Stan bazy: 27 grudnia 2026</p>
-      <div class="title-row">
+      <a class="title-row" id="logoHome" href="/" title="Strona główna">
         <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="16 8 68 84" aria-hidden="true">
           <rect x="22" y="14" width="56" height="72" rx="6" fill="#c7431f"/>
           <g fill="#211a16">
@@ -807,7 +809,7 @@
           <path d="M43 44 l18 9 l-18 9 z" fill="#f4f1ec"/>
         </svg>
         <h1>Gdzie<br>Obejrzę</h1>
-      </div>
+      </a>
       <p class="sub">Filmy i seriale z lat 1940&ndash;2026 dostępne teraz w Polsce na Netflix, Prime Video, Disney+, HBO Max, Canal+ i SkyShowtime.</p>
     </div>
     <div class="stat-row">
@@ -1476,6 +1478,14 @@ clearBtn.addEventListener("click", ()=>{
 document.getElementById("backHome").addEventListener("click", ()=>{
   clearBtn.click();
   window.scrollTo({top:0, behavior:"smooth"});
+});
+
+// logo = powrót na stronę główną bez przeładowania (z Ctrl/Shift zachowuje się jak zwykły link)
+document.getElementById("logoHome").addEventListener("click", e=>{
+  if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  document.getElementById("randomOut").hidden = true;
+  document.getElementById("backHome").click();
 });
 
 const toTopBtn = document.getElementById("toTop");
