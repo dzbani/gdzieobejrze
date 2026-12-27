@@ -1211,7 +1211,8 @@ function findSimilar(q){
   let found = null;
   asked.forEach((word, n)=>{
     // krótkie słowa muszą się zgadzać, w dłuższych wolno się pomylić raz albo dwa
-    const max = word.length <= 3 ? 0 : word.length <= 7 ? 1 : 2;
+    // liczby bez tolerancji: 1915 to nie literówka w 1917
+    const max = word.length <= 3 || /^\d+$/.test(word) ? 0 : word.length <= 7 ? 1 : 2;
     const last = n === asked.length - 1;
     const hits = new Map();
     vocab.forEach((rows, w)=>{
@@ -1220,7 +1221,7 @@ function findSimilar(q){
         if((word.length >= 3 || last) && w.startsWith(word)) d = 1;
         else if(max && (d = typos(word, w, max)) <= max){}
         // ostatnie słowo bywa jeszcze niedopisane
-        else if(last && word.length >= 5 && w.length > word.length && typos(word, w.slice(0, word.length), 1) <= 1) d = 2;
+        else if(max && last && word.length >= 5 && w.length > word.length && typos(word, w.slice(0, word.length), 1) <= 1) d = 2;
         else return;
       }
       rows.forEach(r=>{ if(!hits.has(r) || hits.get(r) > d) hits.set(r, d); });
