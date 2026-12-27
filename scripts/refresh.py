@@ -36,6 +36,11 @@ def placeholder(t):
 
 html = open(INDEX, encoding="utf-8").read()
 db = catalog.read_db()
+# kody, które trafiły do bazy zamiast polskich nazw krajów
+KODY = {"BY": "Białoruś", "BN": "Brunei", "ZM": "Zambia", "NE": "Niger", "FJ": "Fidżi"}
+for r in db:
+    if r.get("c"):
+        r["c"] = " / ".join(KODY.get(k, k) for k in r["c"].split(" / "))
 cat = json.load(open(os.path.join(DATA_DIR, "catalog.json"), encoding="utf-8"))
 # tytuły z rankingów, których pobranie katalogu nie zwróciło (top_dodatkowe.json, ważne 14 dni)
 from rank_match import match_title, load_aliases
@@ -128,6 +133,7 @@ for e in cat:
         if len(codes) == 1 and c and " / " not in c:
             learn[codes[0]][c] += 1
 CC.update({k: v.most_common(1)[0][0] for k, v in learn.items()})
+CC.update(KODY)
 
 def country(codes):
     if not codes: return None
