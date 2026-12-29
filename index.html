@@ -463,6 +463,16 @@
   .mine-label{font-weight:700;font-size:.92rem;margin-right:2px}
   .mine-hint{flex-basis:100%;margin:0;font-family:"JetBrains Mono",monospace;font-size:.68rem;color:var(--ink-dim)}
   .plat-tile.off{opacity:.42}
+  .mine-chips{display:contents}
+  .mine-toggle{display:none}
+  /* na telefonie wybór jest zwinięty do jednego przycisku */
+  @media (max-width:560px){
+    .mine-label{display:none}
+    .mine-toggle{display:inline-block}
+    .mine-chips,.mine-hint{display:none}
+    .mine-row.open .mine-chips{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+    .mine-row.open .mine-hint{display:block}
+  }
   .selects{display:flex;gap:12px;min-width:0}
   .selects select{max-width:230px;min-width:0}
   /* na telefonie nie ma nagłówków tabeli, więc sortowanie jest listą */
@@ -834,12 +844,15 @@
 
   <div class="mine-row" id="mineRow" role="group" aria-labelledby="mineLabel">
     <span class="mine-label" id="mineLabel">Moje platformy:</span>
-    <button type="button" class="chip mine" data-plat="Netflix" aria-pressed="false">Netflix</button>
-    <button type="button" class="chip mine" data-plat="Prime Video" aria-pressed="false">Prime Video</button>
-    <button type="button" class="chip mine" data-plat="Disney+" aria-pressed="false">Disney+</button>
-    <button type="button" class="chip mine" data-plat="HBO Max" aria-pressed="false">HBO Max</button>
-    <button type="button" class="chip mine" data-plat="Canal+" aria-pressed="false">Canal+</button>
-    <button type="button" class="chip mine" data-plat="SkyShowtime" aria-pressed="false">SkyShowtime</button>
+    <button type="button" class="chip mine-toggle" id="mineToggle" aria-expanded="false" aria-controls="mineChips">Moje platformy ▾</button>
+    <div class="mine-chips" id="mineChips">
+      <button type="button" class="chip mine" data-plat="Netflix" aria-pressed="false">Netflix</button>
+      <button type="button" class="chip mine" data-plat="Prime Video" aria-pressed="false">Prime Video</button>
+      <button type="button" class="chip mine" data-plat="Disney+" aria-pressed="false">Disney+</button>
+      <button type="button" class="chip mine" data-plat="HBO Max" aria-pressed="false">HBO Max</button>
+      <button type="button" class="chip mine" data-plat="Canal+" aria-pressed="false">Canal+</button>
+      <button type="button" class="chip mine" data-plat="SkyShowtime" aria-pressed="false">SkyShowtime</button>
+    </div>
     <p class="mine-hint" id="mineHint">zaznacz swoje abonamenty, a pokażemy tylko to, co możesz obejrzeć</p>
   </div>
 
@@ -969,7 +982,7 @@
   <footer>
     <strong>Gdzie Obejrzę</strong> &mdash; niezależny, bezpłatny katalog filmów i seriali dostępnych w&nbsp;abonamencie na Netflix, Prime Video, Disney+, HBO Max, Canal+ i&nbsp;SkyShowtime w&nbsp;Polsce. Baza jest aktualizowana codziennie na podstawie danych <a href="https://www.justwatch.com/pl" target="_blank" rel="noopener">JustWatch</a>; rankingi TOP 10 platform pochodzą z&nbsp;<a href="https://www.movieofthenight.com/about/api" target="_blank" rel="noopener">Streaming Availability API by Movie of the Night</a>, z&nbsp;<a href="https://flixpatrol.com" target="_blank" rel="noopener">FlixPatrol</a>, wprost z&nbsp;aplikacji platform albo z&nbsp;JustWatch (źródło widać przy rankingu); oceny pochodzą z&nbsp;IMDb, a&nbsp;tytuły prowadzą do Filmwebu. Strona nie jest powiązana z&nbsp;żadną z&nbsp;tych platform &mdash; ich nazwy należą do właścicieli. Błędy i&nbsp;uwagi prosimy zgłaszać mailem: <a href="mailto:mb@daybyday.today">mb@daybyday.today</a>.<br>
     Na komputerze listę można sortować, klikając nagłówek kolumny. Seriale są oznaczone znaczkiem &bdquo;SERIAL&rdquo; przy tytule.<br>
-    <strong>Prywatność:</strong> strona nie wymaga logowania i&nbsp;nie zbiera danych osobowych. Za Twoją zgodą korzysta z&nbsp;Google Analytics (pliki cookie), by liczyć odwiedziny i&nbsp;sprawdzać, z&nbsp;czego korzystają czytelnicy &mdash; bez zgody statystyki nie są włączane. Jeśli się zgodzisz, do Google Analytics trafią też wyszukiwane frazy; filtry i&nbsp;wybór „Moich platform” zostają w&nbsp;Twojej przeglądarce. <button type="button" class="linkbtn" id="consentSettings">Zmień ustawienia statystyk</button>
+    <strong>Prywatność:</strong> strona nie wymaga logowania i&nbsp;nie zbiera danych osobowych. Za Twoją zgodą korzysta z&nbsp;Google Analytics (pliki cookie), by liczyć odwiedziny i&nbsp;sprawdzać, z&nbsp;czego korzystają czytelnicy &mdash; bez zgody statystyki nie są włączane. Jeśli się zgodzisz, do Google Analytics trafią też wyszukiwane frazy; filtry zostają w&nbsp;Twojej przeglądarce. Wybór „Moich platform” też jest w&nbsp;niej zapamiętywany, a&nbsp;po Twojej zgodzie na statystyki Google Analytics dostaje informację, które platformy zaznaczono. <button type="button" class="linkbtn" id="consentSettings">Zmień ustawienia statystyk</button>
     <p class="footer-copy">&copy; gdzieobejrze.pl</p>
   </footer>
   <div class="consent" id="consent" role="dialog" aria-live="polite" aria-label="Zgoda na statystyki" hidden>
@@ -1665,20 +1678,34 @@ document.getElementById("randomBtn").addEventListener("click", ()=>{
 
 // --- „Moje platformy”
 function showMine(){
+  const open = document.getElementById("mineRow").classList.contains("open");
+  const t = document.getElementById("mineToggle");
+  t.textContent = `Moje platformy${mine.size ? ` (${mine.size})` : ""} ${open ? "▴" : "▾"}`;
+  t.setAttribute("aria-expanded", open ? "true":"false");
   document.querySelectorAll(".chip.mine").forEach(c=>c.setAttribute("aria-pressed", mine.has(c.dataset.plat) ? "true":"false"));
   document.querySelectorAll("#platTiles .plat-tile").forEach((b,i)=>b.classList.toggle("off", mine.size > 0 && !mine.has(platOrder[i])));
   document.getElementById("mineHint").textContent = mine.size
     ? "nowości, TOP 10, lista i losowanie pokazują tylko te platformy · wyszukiwarka przeszukuje wszystkie"
     : "zaznacz swoje abonamenty, a pokażemy tylko to, co możesz obejrzeć";
 }
+// statystyka (tylko po zgodzie, wtedy istnieje gtag): końcowy wybór, nie każde kliknięcie
+let mineStatTimer;
+function countMine(){
+  clearTimeout(mineStatTimer);
+  mineStatTimer = setTimeout(()=>{
+    if(typeof window.gtag !== "function") return;
+    window.gtag("event", "moje_platformy", { platformy: platOrder.filter(p=>mine.has(p)).join(",") || "brak", liczba: mine.size });
+  }, 3000);
+}
 document.getElementById("mineRow").addEventListener("click", e=>{
+  if(e.target.closest("#mineToggle")){ e.currentTarget.classList.toggle("open"); showMine(); return; }
   const c = e.target.closest(".chip.mine");
   if(!c) return;
   const p = c.dataset.plat;
   mine.has(p) ? mine.delete(p) : mine.add(p);
   try{ localStorage.setItem(MINE_KEY, JSON.stringify([...mine])); }catch(err){}
   document.getElementById("randomOut").hidden = true;
-  showMine(); renderNews(); renderTop(); render();
+  showMine(); renderNews(); renderTop(); render(); countMine();
 });
 showMine();
 
